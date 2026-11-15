@@ -1,0 +1,11 @@
+{
+  "name": "forms-sync",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "login": "node --env-file=.env server.ts login",
+    "start": "node --env-file=.env server.ts serve",
+    "check": "node server.ts check"
+  }
+}
