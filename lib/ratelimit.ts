@@ -21,6 +21,10 @@ const LIMITS = {
   // stops scripted floods of leaderboard names, not a busy room.
   guest: { limit: 30, window: "10 m" },
   rename: { limit: 5, window: "1 m" },
+  // Phoenix Ascent, keyed by the signed game identity. Generous: a typing
+  // player retries an unlisted answer several times a round.
+  "pa-answer": { limit: 60, window: "1 m" },
+  "pa-report": { limit: 10, window: "10 m" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

@@ -50,6 +50,13 @@
       "when": 1791606867255,
       "tag": "0006_certain_famine",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793608467860,
+      "tag": "0007_phoenix_ascent",
+      "breakpoints": true
     }
   ]
 }

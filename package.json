@@ -11,7 +11,7 @@
     "db:migrate": "drizzle-kit migrate",
     "seed": "tsx --conditions=react-server --env-file=.env scripts/seed.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --conditions=react-server scripts/check-tokens.ts && tsx --conditions=react-server scripts/check-units.ts && tsx --conditions=react-server scripts/check-problems.ts && tsx --conditions=react-server scripts/check-api.ts && tsx --conditions=react-server scripts/check-auth-mode.ts && tsx --conditions=react-server scripts/check-results.ts && tsx scripts/check-visualization.ts",
+    "test": "tsx --conditions=react-server scripts/check-tokens.ts && tsx --conditions=react-server scripts/check-units.ts && tsx --conditions=react-server scripts/check-problems.ts && tsx --conditions=react-server scripts/check-api.ts && tsx --conditions=react-server scripts/check-auth-mode.ts && tsx --conditions=react-server scripts/check-results.ts && tsx scripts/check-visualization.ts && tsx --conditions=react-server scripts/check-phoenix-ascent.ts",
     "event": "tsx --conditions=react-server --env-file=.env scripts/event.ts",
     "check:e2e": "tsx --conditions=react-server --env-file=.env scripts/check-e2e.ts",
     "check:problems": "tsx --conditions=react-server --env-file=.env scripts/check-problems.ts",
@@ -21,7 +21,10 @@
     "check:types": "tsx --conditions=react-server --env-file=.env scripts/check-types.ts",
     "load:bank": "tsx --conditions=react-server --env-file=.env --tsconfig scripts/tsconfig.load.json scripts/load-problem-bank.ts",
     "load:test": "tsx --conditions=react-server --env-file=.env scripts/load-test.ts",
-    "check:capabilities": "tsx --conditions=react-server --env-file=.env scripts/check-capabilities.ts"
+    "check:capabilities": "tsx --conditions=react-server --env-file=.env scripts/check-capabilities.ts",
+    "check:phoenix-ascent": "tsx --conditions=react-server scripts/check-phoenix-ascent.ts",
+    "publish:phoenix-ascent": "tsx --conditions=react-server --env-file=.env scripts/publish-phoenix-ascent.ts",
+    "check:phoenix-ascent-db": "tsx --conditions=react-server --env-file=.env scripts/check-phoenix-ascent-db.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.0",

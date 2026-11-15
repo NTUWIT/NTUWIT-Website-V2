@@ -13,6 +13,7 @@ import {
 
 import type { Language } from "@/lib/languages";
 import type { Signature } from "@/lib/problems/signature";
+import type { Day } from "@/lib/phoenix-ascent/content-schema";
 
 // A named group of problems, e.g. "Coding Night 1" or "Recursion warm-up".
 // Exactly one set (or one unassigned problem) is active at a time; that is what
@@ -170,3 +171,104 @@ export const eventSettings = pgTable("event_settings", {
 export type ProblemSet = typeof problemSets.$inferSelect;
 export type Problem = typeof problems.$inferSelect;
 export type TestCase = typeof testCases.$inferSelect;
+
+/* ---------- Phoenix Ascent ---------- */
+// Prefixed `pa_` to stay clear of the IDE's tables. Content is published here
+// from reviewed JSON, so a run always replays against the exact version it used.
+
+// One immutable row per published puzzle version. A correction is a new
+// version; a bad puzzle is withdrawn, never edited in place.
+export const paPuzzleVersions = pgTable(
+  "pa_puzzle_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    puzzleId: text("puzzle_id").notNull(),
+    // Null for reserve puzzles, which are only ever played as practice.
+    date: text("date"),
+    version: integer("version").notNull(),
+    scoringVersion: text("scoring_version").notNull(),
+    hash: text("hash").notNull(),
+    reviewer: text("reviewer").notNull(),
+    content: jsonb("content").$type<Day>().notNull(),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("pa_puzzle_versions_puzzle_version_idx").on(t.puzzleId, t.version),
+    index("pa_puzzle_versions_date_idx").on(t.date),
+  ],
+);
+
+export const paRuns = pgTable(
+  "pa_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    identity: text("identity").notNull(),
+    puzzleVersionId: uuid("puzzle_version_id")
+      .notNull()
+      .references(() => paPuzzleVersions.id),
+    // The Singapore date of a ranked run; null for practice, so the unique
+    // index below allows any number of practice runs.
+    date: text("date"),
+    mode: text("mode").$type<"daily" | "practice">().notNull(),
+    status: text("status").$type<"active" | "completed" | "expired">().notNull().default("active"),
+    total: integer("total").notNull().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    // Null for practice: untimed, no lifetime.
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("pa_runs_identity_date_idx").on(t.identity, t.date),
+    index("pa_runs_identity_idx").on(t.identity),
+  ],
+);
+
+export const paRounds = pgTable(
+  "pa_rounds",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => paRuns.id, { onDelete: "cascade" }),
+    idx: integer("idx").notNull(),
+    promptId: text("prompt_id").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    deadline: timestamp("deadline", { withTimezone: true }),
+    // Null outcome means still open. Every commit is a conditional update on
+    // `outcome IS NULL`, so a round is scored exactly once.
+    outcome: text("outcome").$type<"accepted" | "skipped" | "timeout">(),
+    raw: text("raw"),
+    answerId: text("answer_id"),
+    score: integer("score").notNull().default(0),
+    submissionKey: text("submission_key"),
+    committedAt: timestamp("committed_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("pa_rounds_run_idx_idx").on(t.runId, t.idx)],
+);
+
+// Canonical answer counts, incremented once when a ranked run completes.
+// Shown later, separately from points; never feeds back into scoring.
+export const paAnswerCounts = pgTable(
+  "pa_answer_counts",
+  {
+    puzzleVersionId: uuid("puzzle_version_id")
+      .notNull()
+      .references(() => paPuzzleVersions.id),
+    promptId: text("prompt_id").notNull(),
+    answerId: text("answer_id").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.puzzleVersionId, t.promptId, t.answerId] })],
+);
+
+export const paMissingReports = pgTable("pa_missing_reports", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  runId: uuid("run_id")
+    .notNull()
+    .references(() => paRuns.id, { onDelete: "cascade" }),
+  promptId: text("prompt_id").notNull(),
+  text: text("text").notNull(),
+  status: text("status").$type<"pending" | "added" | "rejected">().notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
