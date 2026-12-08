@@ -29,7 +29,7 @@ export function ContactCta() {
         </div>
         {[
           { ...contact.mail, link: email, action: () => openModal("mail") },
-          { ...contact.call, link: "Find teammates", action: () => window.open(TEAMMATE_URL, "_blank", "noopener,noreferrer") },
+          { ...contact.call, link: "Find teammates", action: () => window.location.assign(TEAMMATE_URL) },
         ].map((c, i) => (
           <div
             key={c.title}

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/beyond-binary/gsap";
-import { REGISTER_URL, ways } from "@/lib/beyond-binary/data";
+import { ways } from "@/lib/beyond-binary/data";
 import { ArrowRight } from "@/components/beyond-binary/ui/Button";
 import { InView } from "@/components/beyond-binary/ui/InView";
 import { MediaSlot } from "@/components/beyond-binary/ui/MediaSlot";
@@ -73,10 +73,8 @@ export function TwoWays() {
           return (
             <a
               key={c.title}
-              href={REGISTER_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Register for the ${c.title}`}
+              href={c.href}
+              aria-label={`The ${c.title} track`}
               className={cn(
                 "u-anim group relative flex aspect-[352/393] flex-col rounded-box p-6 max-sm:aspect-[4/3]",
                 accent ? "-d2 bg-pink text-white" : "-d1 bg-tag text-ink",

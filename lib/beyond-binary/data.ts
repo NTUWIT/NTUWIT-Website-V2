@@ -24,8 +24,8 @@ export const nav = [
 export const TELEGRAM = "https://t.me/ntu_women_in_tech";
 /** Registration form. Points at the WIT Telegram until the form goes live in late December. */
 export const REGISTER_URL = TELEGRAM;
-/** Teammate-matching platform (profiles + mutual matches). Placeholder until the link is ready. */
-export const TEAMMATE_URL = TELEGRAM;
+/** Participant matching (shows "coming soon" until MATCH_OPEN=true). */
+export const TEAMMATE_URL = "/beyond-binary/match";
 
 export const socials = [
   { label: "Instagram", href: "https://www.instagram.com/ntu_witech/" },
@@ -191,12 +191,14 @@ export const ways = {
     {
       kicker: "For coders",
       title: "Hackathon",
+      href: "/beyond-binary/hackathon",
       text: "Design and demo a working prototype, across two problem statements.",
       variant: "light" as const,
     },
     {
       kicker: "No code needed",
       title: "Ideathon",
+      href: "/beyond-binary/ideathon",
       text: "Research and pitch an idea with no code needed, across two problem statements.",
       variant: "accent" as const,
     },
