@@ -1,0 +1,46 @@
+"use client";
+
+import Lenis from "lenis";
+import { useEffect } from "react";
+import { gsap, ScrollTrigger } from "@/lib/beyond-binary/gsap";
+import { useUI } from "./UIProvider";
+
+/** Lenis smooth scrolling driven by GSAP's ticker so ScrollTrigger stays in sync. */
+export function SmoothScroll() {
+  const { lenisRef, introDone } = useUI();
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      lerp: 0.14,
+      smoothWheel: true,
+      wheelMultiplier: 1.25,
+      touchMultiplier: 1.8,
+    });
+    lenisRef.current = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    lenis.stop();
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [lenisRef]);
+
+  useEffect(() => {
+    const l = lenisRef.current;
+    if (!l) return;
+    if (introDone) {
+      l.start();
+      document.documentElement.classList.remove("is-loading");
+      ScrollTrigger.refresh();
+    } else {
+      l.stop();
+      document.documentElement.classList.add("is-loading");
+    }
+  }, [introDone, lenisRef]);
+
+  return null;
+}

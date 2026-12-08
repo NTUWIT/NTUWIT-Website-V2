@@ -1,0 +1,364 @@
+/*
+ * Beyond Binary 2027 (/beyond-binary).
+ *
+ * Compiled on its own, separately from styles/app.css: this page lives under its
+ * own root layout, so its theme (palette, type scale, 700/1000/1200/1600px
+ * breakpoints) never meets the club site's tokens. Tailwind only scans the
+ * Beyond Binary files, and the theme comes from the page's own config.
+ */
+@import "tailwindcss" source(none);
+@source "../../components/beyond-binary";
+@source "../../lib/beyond-binary";
+@source "./";
+@config "../../lib/beyond-binary/tailwind.config.ts";
+
+/* Tailwind 4 defaults borders to currentColor; keep the softer v3 default. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    line-height: 1.15;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+  html.is-loading,
+  html.is-loading body {
+    overflow: hidden;
+  }
+  body {
+    font-weight: 450;
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--c-pink);
+    color: var(--c-white);
+  }
+  button {
+    cursor: pointer;
+  }
+  img,
+  video {
+    display: block;
+  }
+}
+
+@layer components {
+  /* Frosted glass used across header buttons, notifications, cookie bar, menu */
+  .glass {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
+  }
+  .glass-dark {
+    background-color: var(--glass-dark);
+    -webkit-backdrop-filter: blur(var(--glass-dark-blur));
+    backdrop-filter: blur(var(--glass-dark-blur));
+  }
+
+  /* Rolling-letter button label (c-button_wrap). Each char is two stacked copies. */
+  .roll {
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1;
+    padding-block: 0.08em;
+  }
+  .roll-char {
+    position: relative;
+    display: inline-block;
+    white-space: pre;
+    transition: transform 0.6s var(--ease-out);
+    transition-delay: calc(var(--i) * 18ms);
+  }
+  .roll-char::after {
+    content: attr(data-c);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    padding-top: 0.08em;
+  }
+  .group:hover .roll-char,
+  .roll-active .roll-char {
+    transform: translateY(calc(-100% - 0.08em));
+  }
+
+  /* Animated underline on headings (u-text-h3 span) */
+  .uline {
+    background-image: linear-gradient(330deg, currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 2px;
+    transition: background-size 0.8s var(--ease-out) 0.15s;
+    padding-bottom: 0.06em;
+  }
+  .is-inview .uline,
+  .uline.is-inview {
+    background-size: 100% 2px;
+  }
+  @media (min-width: 1000px) {
+    .uline {
+      background-size: 0 3px;
+    }
+    .is-inview .uline,
+    .uline.is-inview {
+      background-size: 100% 3px;
+    }
+  }
+
+  /* Fade-up reveal (u-anim) */
+  .u-anim {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 0.75s var(--ease-out),
+      transform 0.75s var(--ease-out);
+  }
+  .is-inview .u-anim,
+  .u-anim.is-inview {
+    opacity: 1;
+    transform: none;
+  }
+  .u-anim.-d1 {
+    transition-delay: 0.06s;
+  }
+  .u-anim.-d2 {
+    transition-delay: 0.12s;
+  }
+  .u-anim.-d3 {
+    transition-delay: 0.18s;
+  }
+  .u-anim.-d4 {
+    transition-delay: 0.24s;
+  }
+
+  /* Scramble chars (data-scramble) */
+  .sc-char {
+    display: inline-block;
+    opacity: 0;
+    white-space: pre;
+  }
+  .sc-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------------------------------------------
+     Media placeholder fills: smooth, luminous, pink-led gradients.
+     Peach and dusk only appear as glows/highlights.
+     ------------------------------------------------------------------ */
+  /* Every fill paints its gradient on a blurred, oversized ::before so the
+     colour blobs melt into each other like a defocused photo. */
+  .fill-hero,
+  .fill-pink-glow,
+  .fill-peach-glow,
+  .fill-pink-soft,
+  .fill-ember,
+  .fill-night-glow,
+  .fill-dusk-glow {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--fill-base);
+  }
+  .fill-hero::before,
+  .fill-pink-glow::before,
+  .fill-peach-glow::before,
+  .fill-pink-soft::before,
+  .fill-ember::before,
+  .fill-night-glow::before,
+  .fill-dusk-glow::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    background: var(--fill);
+    filter: blur(var(--fill-blur, 48px)) saturate(1.12);
+    transform: translateZ(0);
+    pointer-events: none;
+  }
+  /* small elements (avatars, thumbs) need a proportionally smaller blur */
+  .fill-sm {
+    --fill-blur: 14px;
+  }
+
+  .fill-hero {
+    --fill-base: #E8485F;
+    --fill-blur: 70px;
+    --fill:
+      radial-gradient(40% 50% at 78% 22%, rgba(255, 216, 172, 1) 0%, rgba(255, 216, 172, 0) 100%),
+      radial-gradient(50% 60% at 14% 84%, rgba(255, 60, 110, 1) 0%, rgba(255, 60, 110, 0) 100%),
+      radial-gradient(30% 36% at 60% 64%, rgba(150, 178, 230, 0.55) 0%, rgba(150, 178, 230, 0) 100%),
+      radial-gradient(60% 70% at 40% 30%, rgba(255, 128, 135, 0.95) 0%, rgba(255, 128, 135, 0) 100%),
+      linear-gradient(140deg, #F7636F 0%, #EC4560 40%, #D3305F 75%, #B42660 100%);
+  }
+  .fill-hero::before {
+    animation: bb-drift 20s ease-in-out infinite alternate;
+  }
+  .fill-pink-glow {
+    --fill-base: #EE4A5E;
+    --fill:
+      radial-gradient(50% 55% at 28% 26%, rgba(255, 222, 188, 0.95) 0%, rgba(255, 222, 188, 0) 100%),
+      radial-gradient(55% 65% at 82% 88%, rgba(205, 36, 92, 0.95) 0%, rgba(205, 36, 92, 0) 100%),
+      linear-gradient(155deg, #FF7A86 0%, #F44A60 50%, #DD345F 100%);
+  }
+  .fill-peach-glow {
+    --fill-base: #FFB29C;
+    --fill:
+      radial-gradient(55% 60% at 70% 30%, rgba(255, 246, 228, 1) 0%, rgba(255, 246, 228, 0) 100%),
+      radial-gradient(55% 65% at 15% 90%, rgba(255, 82, 116, 0.95) 0%, rgba(255, 82, 116, 0) 100%),
+      linear-gradient(160deg, #FFD9A8 0%, #FFB39A 45%, #FA7686 100%);
+  }
+  .fill-pink-soft {
+    --fill-base: #FFDDE0;
+    --fill:
+      radial-gradient(55% 65% at 30% 25%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%),
+      radial-gradient(50% 55% at 85% 80%, rgba(255, 130, 150, 0.7) 0%, rgba(255, 130, 150, 0) 100%),
+      radial-gradient(32% 36% at 70% 20%, rgba(255, 216, 172, 0.7) 0%, rgba(255, 216, 172, 0) 100%),
+      linear-gradient(170deg, #FFF2F1 0%, #FFD8DC 55%, #FCC0C8 100%);
+  }
+  .fill-ember {
+    --fill-base: #C9305A;
+    --fill:
+      radial-gradient(45% 50% at 70% 35%, rgba(255, 112, 128, 1) 0%, rgba(255, 112, 128, 0) 100%),
+      radial-gradient(36% 40% at 30% 75%, rgba(255, 196, 160, 0.6) 0%, rgba(255, 196, 160, 0) 100%),
+      linear-gradient(150deg, #7A1E57 0%, #C22C5C 50%, #F04A60 100%);
+  }
+  .fill-night-glow {
+    --fill-base: #080B1F;
+    --fill-blur: 80px;
+    --fill:
+      radial-gradient(40% 50% at 64% 72%, rgba(255, 70, 104, 0.8) 0%, rgba(255, 70, 104, 0) 100%),
+      radial-gradient(26% 30% at 44% 62%, rgba(255, 200, 165, 0.55) 0%, rgba(255, 200, 165, 0) 100%),
+      radial-gradient(55% 45% at 18% 10%, rgba(70, 92, 190, 0.55) 0%, rgba(70, 92, 190, 0) 100%),
+      linear-gradient(180deg, #080B1F 0%, #0B1029 55%, #111334 100%);
+  }
+  .fill-dusk-glow {
+    /* blue as a highlight only: pink still owns the lower half */
+    --fill-base: #A9BFE6;
+    --fill:
+      radial-gradient(50% 55% at 35% 30%, rgba(214, 228, 255, 1) 0%, rgba(214, 228, 255, 0) 100%),
+      radial-gradient(60% 65% at 80% 90%, rgba(255, 88, 120, 0.95) 0%, rgba(255, 88, 120, 0) 100%),
+      linear-gradient(160deg, #A9C2EA 0%, #8EA9DA 40%, #EA7A90 100%);
+  }
+
+  /* Photo/video tint: the gradients laid lightly over real media as a soft-light
+     pass, so the colour carries into the image without lifting its blacks. */
+  .media-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    opacity: 0.5;
+  }
+
+  /* Partner banner: a slow, endless scroll with soft faded edges */
+  .marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  }
+  .marquee-track {
+    animation: bb-marquee 46s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes bb-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+
+  /* NTU Women in Tech logo, drawn in currentColor so it adapts like the text */
+  .wit-logo {
+    display: inline-block;
+    aspect-ratio: 800 / 450;
+    background-color: currentColor;
+    -webkit-mask: url("/beyond-binary/wit-logo.png") center / contain no-repeat;
+    mask: url("/beyond-binary/wit-logo.png") center / contain no-repeat;
+  }
+
+  /* KPI card glow (the original's luminous glass card) */
+  .kpi-card {
+    background:
+      radial-gradient(38% 140% at 14% 62%, rgba(255, 95, 115, 0.38) 0%, rgba(255, 95, 115, 0) 70%),
+      linear-gradient(90deg, rgba(255, 235, 240, 0.09) 0%, rgba(255, 235, 240, 0.05) 60%, rgba(255, 235, 240, 0.03) 100%),
+      #0E1330;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .container-vs {
+    margin-inline: auto;
+    max-width: 1440px;
+    padding-inline: 120px;
+  }
+  @media (max-width: 999px) {
+    .container-vs {
+      padding-inline: 12px;
+    }
+  }
+  .cursor-none-all,
+  .cursor-none-all * {
+    cursor: none !important;
+  }
+}
+
+@keyframes bb-drift {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1.02) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) scale(1.08) rotate(4deg);
+  }
+  100% {
+    transform: translate3d(-2%, 4%, 0) scale(1.04) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .sc-char,
+  .u-anim {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

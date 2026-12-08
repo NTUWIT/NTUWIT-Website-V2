@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { verifySolution, type VerifyResult } from "@/app/(admin)/admin/actions";
+import { verifySolution, type VerifyResult } from "@/app/(wit)/(admin)/admin/actions";
 import { Mark, PrimaryButton, SecondaryButton, Spinner } from "@/components/ide/primitives";
 import { LANGUAGES, LANGUAGE_LABELS, type Language } from "@/lib/languages";
 import { starterFor } from "@/lib/problems/starter";

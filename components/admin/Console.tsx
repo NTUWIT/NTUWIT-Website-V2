@@ -15,7 +15,7 @@ import {
   startEvent,
   stopEvent,
   type ActionResult,
-} from "@/app/(admin)/admin/actions";
+} from "@/app/(wit)/(admin)/admin/actions";
 import { ClockIcon, PlayIcon } from "@/components/ide/icons";
 import { DurationPicker } from "./DurationPicker";
 import {

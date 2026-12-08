@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { renameSelf } from "@/app/(app)/sign-in/actions";
+import { renameSelf } from "@/app/(wit)/(app)/sign-in/actions";
 import { ChevronIcon } from "./icons";
 import { Mark, PrimaryButton, Spinner } from "./primitives";
 
