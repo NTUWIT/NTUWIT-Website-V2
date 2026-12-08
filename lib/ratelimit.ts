@@ -21,6 +21,14 @@ const LIMITS = {
   // stops scripted floods of leaderboard names, not a busy room.
   guest: { limit: 30, window: "10 m" },
   rename: { limit: 5, window: "1 m" },
+  // Beyond Binary matching. `agent` and `agentDay` are per user; `agentAll` is
+  // keyed "all" and sits just under OpenRouter's free-model cap (20/min per
+  // account), so one busy room can't burn the shared key.
+  agent: { limit: 6, window: "1 m" },
+  agentDay: { limit: 40, window: "1 d" },
+  agentAll: { limit: 18, window: "1 m" },
+  profile: { limit: 10, window: "1 m" },
+  chat: { limit: 10, window: "1 m" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

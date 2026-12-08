@@ -16,7 +16,7 @@ const readCookieChoice = (): "pending" | "accepted" | "custom" => {
   }
 };
 
-export type ModalKind = "reel" | "book" | "mail" | "cookies" | null;
+export type ModalKind = "reel" | "book" | "mail" | null;
 
 type UI = {
   introDone: boolean;

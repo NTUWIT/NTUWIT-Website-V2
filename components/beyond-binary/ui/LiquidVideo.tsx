@@ -264,7 +264,7 @@ export function LiquidVideo({
   wake = 1,
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState(false);
   // live-tunable settings, read every frame (no WebGL restart on change)
@@ -278,11 +278,18 @@ export function LiquidVideo({
   }, [src]);
 
   useEffect(() => {
-    const cv = canvas.current;
+    const slot = layer.current;
     const vid = video.current;
     const host = wrap.current;
-    if (!cv || !vid || !host) return;
+    if (!slot || !vid || !host) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // A fresh canvas per mount. Cleanup destroys the GL context on purpose, and a
+    // canvas only ever hands back its first context, so reusing one (as React's
+    // Strict Mode and Fast Refresh do in development) would leave a dead surface.
+    const cv = document.createElement("canvas");
+    cv.className = "absolute inset-0 h-full w-full";
+    cv.setAttribute("aria-hidden", "true");
 
     const gl = cv.getContext("webgl2", { antialias: false, premultipliedAlpha: false, alpha: false });
     if (!gl) return;
@@ -368,6 +375,7 @@ export function LiquidVideo({
     } catch {
       return; // half-float render targets unsupported: plain video
     }
+    slot.appendChild(cv);
     const ro = new ResizeObserver(() => {
       try {
         resize();
@@ -511,6 +519,7 @@ export function LiquidVideo({
       window.removeEventListener("touchend", onTouchEnd);
       setLive(false);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
+      cv.remove();
     };
   }, []);
 
@@ -528,10 +537,11 @@ export function LiquidVideo({
         crossOrigin="anonymous"
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <canvas
-        ref={canvas}
+      {/* the effect mounts its own canvas in here; this layer fades it in once the film is uploaded */}
+      <div
+        ref={layer}
         aria-hidden="true"
-        className={cn("absolute inset-0 h-full w-full transition-opacity duration-500", live ? "opacity-100" : "opacity-0")}
+        className={cn("absolute inset-0 transition-opacity duration-500", live ? "opacity-100" : "opacity-0")}
       />
     </div>
   );

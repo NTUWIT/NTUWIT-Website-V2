@@ -172,7 +172,7 @@ export function Hero() {
               className="absolute inset-0"
               style={{ clipPath: "url(#bb-flag-clip)", WebkitClipPath: "url(#bb-flag-clip)" }}
             >
-              <LiquidVideo src={HERO_VIDEO} poster={HERO_POSTER} label="hero-video" className="absolute inset-0" />
+              <LiquidVideo darkness={0.2} blur={3.0} saturation={1.5} bend={0.01} src={HERO_VIDEO} poster={HERO_POSTER} label="hero-video" className="absolute inset-0" />
               <div
                 ref={titleRef}
                 className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-white"

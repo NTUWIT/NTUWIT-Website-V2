@@ -247,86 +247,6 @@ function Mail({ onClose }: { onClose: () => void }) {
   );
 }
 
-/* ----------------------------- Cookies panel ----------------------------- */
-function Cookies({ onClose }: { onClose: () => void }) {
-  const { setCookies } = useUI();
-  const [gtm, setGtm] = useState<"allow" | "deny" | null>(null);
-  const pick = (v: "allow" | "deny") => setGtm(v);
-  const box = (on: boolean) => (
-    <span className={cn("inline-block h-[9px] w-[9px] border border-current", on && "bg-current")} />
-  );
-  return (
-    <>
-      <Backdrop onClose={onClose} className="bg-white/50" />
-      <div className="pointer-events-none fixed inset-0 z-[92] grid place-items-center p-3">
-      <motion.div
-        role="dialog"
-        aria-label="Cookies management panel"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 20 }}
-        transition={{ duration: 0.6, ease }}
-        className="pointer-events-auto relative w-[526px] max-w-full text-white"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setCookies("custom");
-            onClose();
-          }}
-          className="absolute -top-[22px] right-[18px] rounded-t-[4px] bg-[#222] px-3 py-1 text-[11px]"
-        >
-          Close
-        </button>
-        <div className="overflow-hidden rounded-[6px] bg-[#222] shadow-[0_20px_60px_rgba(0,0,0,.4)]">
-          <div className="px-6 pb-4 pt-5 text-center">
-            <p className="text-[19px]">Cookies management panel</p>
-            <p className="mx-auto mt-4 max-w-[400px] border-t border-white/10 pt-3 text-[12px] leading-[1.35]">
-              By allowing these third party services, you accept their cookies and the use of tracking technologies
-              necessary for their proper functioning.
-            </p>
-          </div>
-          <div className="flex items-center justify-between border-t border-white/10 px-3 py-3 text-[13px]">
-            <span>Preference for all services</span>
-            <span className="flex gap-1 text-[11px] text-white/60">
-              <button type="button" onClick={() => pick("allow")} className="flex items-center gap-1 border border-white/15 px-2 py-1 hover:text-white">
-                {box(gtm === "allow")} Allow all cookies
-              </button>
-              <button type="button" onClick={() => pick("deny")} className="flex items-center gap-1 border border-white/15 px-2 py-1 hover:text-white">
-                {box(gtm === "deny")} Deny all cookies
-              </button>
-            </span>
-          </div>
-          <div className="bg-white text-ink">
-            <p className="inline-block bg-[#222] px-3 py-1 text-[11px] text-white">+ Mandatory cookies</p>
-            <p className="bg-tag px-3 py-4 text-[11px] leading-[1.3]">
-              This site uses cookies necessary for its proper functioning which
-              <br />
-              cannot be deactivated.
-            </p>
-            <p className="mt-4 inline-block bg-[#222] px-3 py-1 text-[11px] text-white">+ APIs</p>
-            <div className="flex items-center justify-between bg-tag px-3 py-3">
-              <span>
-                <span className="block text-[13px]">Google Tag Manager</span>
-                <span className="block text-[9px] text-ink/60">Read more - View the official website</span>
-              </span>
-              <span className="flex gap-1 text-[11px] text-ink/60">
-                <button type="button" onClick={() => pick("allow")} className="flex items-center gap-1 border border-ink/20 px-2 py-1">
-                  {box(gtm === "allow")} Allow
-                </button>
-                <button type="button" onClick={() => pick("deny")} className="flex items-center gap-1 border border-ink/20 px-2 py-1">
-                  {box(gtm === "deny")} Deny
-                </button>
-              </span>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-      </div>
-    </>
-  );
-}
-
 export function Modals() {
   const { modal, closeModal } = useUI();
   return (
@@ -334,7 +254,6 @@ export function Modals() {
       {modal === "reel" && <Reel key="reel" onClose={closeModal} />}
       {modal === "book" && <Book key="book" onClose={closeModal} />}
       {modal === "mail" && <Mail key="mail" onClose={closeModal} />}
-      {modal === "cookies" && <Cookies key="cookies" onClose={closeModal} />}
     </AnimatePresence>
   );
 }

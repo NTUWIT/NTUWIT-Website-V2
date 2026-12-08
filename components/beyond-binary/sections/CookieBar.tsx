@@ -8,7 +8,7 @@ import { HoverArrow } from "@/components/beyond-binary/ui/Button";
 
 /** Bottom-centre consent bar (tarteaucitron skin). */
 export function CookieBar() {
-  const { cookies, setCookies, introDone, openModal } = useUI();
+  const { cookies, setCookies, introDone } = useUI();
   const show = introDone && cookies === "pending";
 
   return (
@@ -34,13 +34,6 @@ export function CookieBar() {
           >
             <Roll text="Accept" />
             <HoverArrow />
-          </button>
-          <button
-            type="button"
-            onClick={() => openModal("cookies")}
-            className="pr-3 text-[14px] text-white/50 underline underline-offset-2 hover:text-white"
-          >
-            Personalize
           </button>
         </motion.div>
       )}
