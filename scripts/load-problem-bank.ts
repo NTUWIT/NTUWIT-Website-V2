@@ -13,7 +13,7 @@
  */
 import assert from "node:assert/strict";
 
-import { addSet, moveProblem, saveProblem } from "@/app/(admin)/admin/actions";
+import { addSet, moveProblem, saveProblem } from "@/app/(wit)/(admin)/admin/actions";
 import { getAllTests, getProblemBySlug, listSets } from "@/lib/db/queries";
 import { starterCodeFor } from "@/lib/problems/starter";
 import { built } from "./problem-bank";

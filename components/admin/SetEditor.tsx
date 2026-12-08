@@ -12,7 +12,7 @@ import {
   reorderSet,
   updateSetDetails,
   type ActionResult,
-} from "@/app/(admin)/admin/actions";
+} from "@/app/(wit)/(admin)/admin/actions";
 import { ChevronIcon } from "@/components/ide/icons";
 import {
   GhostButton,

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { joinAsGuest } from "@/app/(app)/sign-in/actions";
+import { joinAsGuest } from "@/app/(wit)/(app)/sign-in/actions";
 import { Mark, PrimaryButton, Spinner } from "./primitives";
 
 /**

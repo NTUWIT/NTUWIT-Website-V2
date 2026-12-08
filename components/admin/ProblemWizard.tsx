@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { removeProblem, saveProblem, type ActionResult } from "@/app/(admin)/admin/actions";
+import { removeProblem, saveProblem, type ActionResult } from "@/app/(wit)/(admin)/admin/actions";
 import { GhostButton, PrimaryButton, SecondaryButton, TabButton } from "@/components/ide/primitives";
 import { ReadinessPanel, type ReadinessItem } from "./ReadinessPanel";
 import { VerifyStep } from "./VerifyStep";

@@ -1,0 +1,96 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { shop } from "@/lib/beyond-binary/data";
+import { useUI } from "@/components/beyond-binary/providers/UIProvider";
+import { CircleButton } from "@/components/beyond-binary/ui/Button";
+import { Scramble } from "@/components/beyond-binary/ui/Scramble";
+
+const posters = ["fill-pink-glow", "fill-peach-glow", "fill-ember", "fill-pink-soft", "fill-dusk-glow"];
+const tiles = posters.map((fill, i) => ({ fill, name: shop.tiles[i % shop.tiles.length] }));
+
+/** macOS-style floating window: the partner tools every participant gets. */
+export function ShopNotification() {
+  const { introDone, modal } = useUI();
+  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (!introDone) return;
+    const onScroll = () => {
+      const pastHero = window.scrollY > window.innerHeight * 0.55;
+      const footer = document.getElementById("footer");
+      const atFooter = footer ? footer.getBoundingClientRect().top < window.innerHeight * 0.9 : false;
+      setVisible(pastHero && !atFooter);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [introDone]);
+
+  const show = visible && !dismissed && !modal;
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.aside
+          key="shop"
+          initial={{ y: "calc(100% + 24px)" }}
+          animate={{ y: 0 }}
+          exit={{ y: "calc(100% + 24px)" }}
+          transition={{ duration: 0.7, ease: [0.645, 0.045, 0.355, 1] }}
+          className="fixed bottom-3 left-3 z-[55] w-[620px] origin-bottom-left overflow-hidden rounded-box text-white glass max-md:w-[calc(100vw-24px)] max-md:max-w-[420px]"
+          aria-label={shop.title}
+        >
+          <div className="flex h-[28px] items-center gap-[6px] bg-[#191919] px-3">
+            <button
+              type="button"
+              aria-label="Close notification"
+              onClick={() => setDismissed(true)}
+              className="group grid h-3 w-3 place-items-center rounded-full bg-[#FF5F57]"
+            >
+              <span className="text-[8px] leading-none text-black/60 opacity-0 group-hover:opacity-100">×</span>
+            </button>
+            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+            <span className="h-3 w-3 rounded-full bg-[#7D7D7D]" />
+          </div>
+          <a href="#partners" className="relative flex gap-6 p-3 pb-3 max-md:gap-4">
+            <div className="relative h-[210px] w-[200px] shrink-0 overflow-hidden rounded-box bg-white max-md:h-[72px] max-md:w-[72px]">
+              <motion.div
+                className="absolute inset-y-[10%] left-0 flex gap-2"
+                animate={{ x: ["-4%", "-54%"] }}
+                transition={{ duration: 9, ease: "linear", repeat: Infinity, repeatType: "mirror" }}
+              >
+                {[...tiles, ...tiles].map((t, i) => (
+                  <div key={i} className={`fill-sm h-full w-[96px] shrink-0 rounded-[6px] ${t.fill} max-md:w-[34px]`}>
+                    <span className="absolute bottom-2 left-2 text-[11px] font-medium leading-none tracking-[-0.01em] text-white max-md:hidden">
+                      {t.name}
+                    </span>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+            <div className="pt-[30px] max-md:pt-1 max-md:pr-2">
+              <Scramble
+                as="p"
+                lines={[shop.title]}
+                trigger="manual"
+                play
+                delay={0.5}
+                stagger={0.35}
+                className="text-[35px] leading-[0.9] tracking-[-0.02em] max-md:text-[20px]"
+              />
+              <p className="mt-3 text-p4 leading-[1.3] text-white/65 max-md:mt-1 max-md:text-[12px]">
+                {shop.text[0]}{" "}
+                <br className="max-md:hidden" />
+                {shop.text[1]}
+              </p>
+            </div>
+            <CircleButton label="See our partners" icon="up-right" tone="outline" className="absolute bottom-[14px] right-[14px] h-[58px] w-[58px] max-md:hidden" />
+          </a>
+        </motion.aside>
+      )}
+    </AnimatePresence>
+  );
+}
