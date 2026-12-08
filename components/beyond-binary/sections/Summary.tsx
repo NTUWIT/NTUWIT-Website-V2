@@ -20,7 +20,7 @@ export function Summary() {
 
       <InView
         threshold={0.05}
-        className="mt-big grid grid-cols-[46.4%_26.6%_1fr_17.3%] items-start pl-[120px] pr-3 text-ink max-md:mt-big-m max-md:grid-cols-1 max-md:gap-6 max-md:px-3"
+        className="mt-big grid grid-cols-[46.4%_26.6%_1fr_17.3%] items-start pl-[120px] pr-3 text-ink max-md:mt-big-m max-md:grid-cols-1 max-md:gap-6 max-md:pl-[24%] max-md:pr-3"
       >
         <p className="u-anim pt-1 text-tiny uppercase">{summary.label}</p>
         <div className="max-md:order-2">

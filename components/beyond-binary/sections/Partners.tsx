@@ -45,8 +45,8 @@ export function Partners() {
 
   return (
     <section id="partners" className="mt-big px-3 max-md:mt-big-m">
-      <InView className="grid grid-cols-[minmax(0,729fr)_minmax(0,358fr)_minmax(0,358fr)] border-t border-tag max-md:grid-cols-1">
-        <div className="px-6 pt-10 max-md:px-3 max-md:pb-8">
+      <InView className="grid grid-cols-[minmax(0,729fr)_minmax(0,358fr)_minmax(0,358fr)] border-t border-tag max-md:grid-cols-2">
+        <div className="px-6 pt-10 max-md:col-span-2 max-md:px-3 max-md:pb-8">
           <Scramble
             as="h2"
             lines={[[partners.heading[0]], [{ text: partners.heading[1], className: "uline" }]]}
@@ -58,11 +58,11 @@ export function Partners() {
           <div
             key={l.name}
             className={cn(
-              "u-anim grid min-h-[240px] place-items-center border-l border-tag px-6 py-12 text-ink max-md:min-h-[150px] max-md:border-l-0 max-md:border-t max-md:py-10",
-              i ? "-d2" : "-d1",
+              "u-anim grid min-h-[240px] place-items-center border-l border-tag px-6 py-12 text-ink max-md:min-h-[128px] max-md:border-t max-md:px-3 max-md:py-8",
+              i ? "-d2" : "-d1 max-md:border-l-0",
             )}
           >
-            <PartnerLogo l={l} area={118} className="max-w-[80%] max-md:[zoom:0.7]" />
+            <PartnerLogo l={l} area={118} className="max-w-[80%] max-md:max-w-full max-md:[zoom:0.56]" />
           </div>
         ))}
       </InView>

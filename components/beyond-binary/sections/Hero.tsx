@@ -184,7 +184,7 @@ export function Hero() {
                   {/* after the opening line, the event name takes over */}
                   <h1
                     ref={bigRef}
-                    className="absolute inset-x-[-50vw] flex items-center justify-center whitespace-nowrap text-[clamp(3.25rem,10.5vw,11.5rem)] font-normal leading-[0.9] tracking-[-0.035em] opacity-0"
+                    className="absolute inset-x-[-50vw] flex items-center justify-center whitespace-nowrap text-[clamp(3.25rem,10.5vw,11.5rem)] font-normal max-md:text-[11.6vw] leading-[0.9] tracking-[-0.035em] opacity-0"
                   >
                     Beyond
                     <Star className="mx-[0.1em] h-[0.7em] text-pink-hot" />

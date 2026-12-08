@@ -22,7 +22,23 @@ export function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
+
+    // Images, videos and fonts settle after the first layout (much later on a phone connection), which
+    // shifts every section below them. Re-measure ScrollTriggers whenever the page height changes.
+    let lastH = document.body.scrollHeight;
+    let t = 0;
+    const ro = new ResizeObserver(() => {
+      const h = document.body.scrollHeight;
+      if (Math.abs(h - lastH) < 2) return;
+      lastH = h;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    ro.observe(document.body);
+
     return () => {
+      ro.disconnect();
+      window.clearTimeout(t);
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;

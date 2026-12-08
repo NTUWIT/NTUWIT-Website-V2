@@ -16,14 +16,26 @@ function WaysHeading() {
     () => {
       const chars = gsap.utils.toArray<HTMLElement>("[data-ch]");
       gsap.set(chars, { yPercent: 115, rotate: 4 });
-      gsap.to(chars, {
-        yPercent: 0,
-        rotate: 0,
-        duration: 0.85,
-        ease: "power3.out",
-        stagger: { amount: 0.45, from: "random" },
-        scrollTrigger: { trigger: ref.current, start: "top 92%", once: true },
-      });
+      // IntersectionObserver rather than ScrollTrigger: sections above change height after load on phones,
+      // which left a ScrollTrigger start stale and the headline never rose.
+      const el = ref.current;
+      if (!el) return;
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (!e?.isIntersecting) return;
+          io.disconnect();
+          gsap.to(chars, {
+            yPercent: 0,
+            rotate: 0,
+            duration: 0.85,
+            ease: "power3.out",
+            stagger: { amount: 0.45, from: "random" },
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      io.observe(el);
+      return () => io.disconnect();
     },
     { scope: ref },
   );

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { nav, socials } from "@/lib/beyond-binary/data";
 import { useUI } from "@/components/beyond-binary/providers/UIProvider";
-import { Logo } from "@/components/beyond-binary/ui/Logo";
+import { Logo, Star } from "@/components/beyond-binary/ui/Logo";
 import { Roll } from "@/components/beyond-binary/ui/Roll";
 import { ArrowRight, ArrowUpRight, HoverArrow } from "@/components/beyond-binary/ui/Button";
 import { cn } from "@/lib/beyond-binary/cn";
@@ -111,17 +111,29 @@ export function Header() {
           go("#top");
         }}
         className={cn(
-          "pointer-events-auto ml-[13px] mt-[10px] transition-colors duration-500 max-md:ml-2",
+          "pointer-events-auto ml-[13px] mt-[10px] transition-colors duration-500 max-md:ml-0 max-md:mt-0",
           dark ? "text-white" : "text-ink",
         )}
         aria-label="Beyond Binary 2027, home"
       >
-        <Logo flagClassName={cn("transition-colors duration-500", tone === "pink" ? "text-night" : "text-pink")} />
+        <Logo
+          className="max-md:hidden"
+          flagClassName={cn("transition-colors duration-500", tone === "pink" ? "text-night" : "text-pink")}
+        />
+        {/* Phones: the wordmark collides with the buttons, so the star stands in on its own tile. */}
+        <span
+          className={cn(
+            "hidden h-[42px] w-[54px] place-items-center rounded-btn text-white transition-colors duration-500 max-md:grid",
+            tone === "pink" ? "bg-night" : "bg-pink",
+          )}
+        >
+          <Star className="h-[19px] translate-y-[-1px]" />
+        </span>
       </a>
 
-      <div ref={menuWrap} className="pointer-events-auto relative flex items-start gap-[3px]">
+      <div ref={menuWrap} className="pointer-events-auto relative flex items-start gap-[3px] max-md:static">
         {/* Menu */}
-        <div className="relative">
+        <div className="relative max-md:static">
           <button
             type="button"
             aria-expanded={menuOpen}
@@ -158,7 +170,7 @@ export function Header() {
                 animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 12px)" }}
                 exit={{ opacity: 0, y: -6, clipPath: "inset(0% 0% 100% 0% round 12px)" }}
                 transition={{ duration: 0.6, ease }}
-                className="absolute right-0 top-[51px] w-[264px] rounded-box px-6 pb-6 pt-5 text-white glass max-md:right-[-166px] max-md:w-[calc(100vw-24px)] max-md:max-w-[360px]"
+                className="absolute right-0 top-[51px] w-[264px] rounded-box px-6 pb-6 pt-5 text-white glass max-md:inset-x-3 max-md:top-[62px] max-md:flex max-md:h-[calc(100svh-74px)] max-md:w-auto max-md:flex-col max-md:bg-pink max-md:px-5 max-md:pb-5 max-md:pt-7"
               >
                 <ul className="flex flex-col">
                   {nav.map((n, i) => (
@@ -174,14 +186,14 @@ export function Header() {
                           e.preventDefault();
                           go(n.href);
                         }}
-                        className="group block py-[7px] text-p2 leading-[1.4] transition-opacity hover:opacity-70"
+                        className="group block py-[7px] text-p2 leading-[1.4] transition-opacity hover:opacity-70 max-md:py-[3px] max-md:text-[2.4rem] max-md:leading-[1.12] max-md:tracking-[-0.03em]"
                       >
                         <Roll text={n.label} />
                       </a>
                     </motion.li>
                   ))}
                 </ul>
-                <div className="mt-4 flex gap-4 border-y border-white/10 py-3 text-[12px] font-medium">
+                <div className="mt-4 flex gap-4 border-y border-white/10 py-3 text-[12px] font-medium max-md:mt-auto max-md:border-white/25 max-md:py-4 max-md:text-[14px]">
                   {socials.map((s) => (
                     <a key={s.label} href={s.href} className="group inline-flex items-center gap-1 hover:opacity-70">
                       {s.label}
@@ -191,13 +203,13 @@ export function Header() {
                 </div>
                 {/* A different root layout, so this is a full page load either way: a plain <a> is right. */}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/" className="mt-3 block text-[12px] font-medium text-white/70 hover:text-white">
+                <a href="/" className="mt-3 block text-[12px] font-medium text-white/70 hover:text-white max-md:text-[14px] max-md:text-white/85">
                   Visit NTU Women in Tech
                 </a>
                 <button
                   type="button"
                   onClick={() => openModal("mail")}
-                  className="group mt-3 flex h-[47px] w-full items-center justify-center rounded-btn bg-pink text-p4 text-white transition-colors duration-500 hover:bg-pink-deep"
+                  className="group mt-3 flex h-[47px] w-full items-center justify-center rounded-btn bg-pink text-p4 text-white transition-colors duration-500 hover:bg-pink-deep max-md:mt-5 max-md:h-[52px] max-md:bg-night"
                 >
                   <Roll text="Contact us" />
                   <HoverArrow />
@@ -211,7 +223,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => openModal("book")}
-          className="group flex h-[47px] items-center justify-center rounded-btn px-8 text-p4 text-white transition-colors duration-500 ease-out-cubic glass hover:bg-night max-md:h-[42px] max-md:px-5 max-md:text-[15px]"
+          className="group flex h-[47px] items-center justify-center rounded-btn px-8 text-p4 text-white transition-colors duration-500 ease-out-cubic glass hover:bg-night max-md:h-[42px] max-md:bg-night max-md:px-5 max-md:text-[15px]"
         >
           <Roll text="Save the date" />
           <span className="ml-0 inline-flex w-0 overflow-hidden opacity-0 transition-all duration-500 ease-out-cubic group-hover:ml-2 group-hover:w-3 group-hover:opacity-100">

@@ -14,7 +14,6 @@ import { Partners } from "@/components/beyond-binary/sections/Partners";
 import { Faq } from "@/components/beyond-binary/sections/Faq";
 import { ContactCta } from "@/components/beyond-binary/sections/ContactCta";
 import { Footer } from "@/components/beyond-binary/sections/Footer";
-import { CookieBar } from "@/components/beyond-binary/sections/CookieBar";
 import { Modals } from "@/components/beyond-binary/sections/Modals";
 import { DESCRIPTION, KEYWORDS, OG_ALT, OG_IMAGE, PAGE_PATH, TITLE, jsonLdString } from "@/lib/beyond-binary/seo";
 
@@ -72,7 +71,6 @@ export default async function BeyondBinaryPage() {
       </main>
       <Footer />
       <ShopNotification />
-      <CookieBar />
       <Modals />
     </>
   );

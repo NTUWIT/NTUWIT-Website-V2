@@ -43,7 +43,7 @@ function Thumb({ set, tints, delay }: { set: string[]; tints: string[]; delay: n
           className={`fill-sm absolute inset-0 ${tints[i]}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/beyond-binary/bb26/thumb-${set[i]}.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={`/beyond-binary/bb26/thumb-${set[i]}.jpg`} alt="Beyond Binary 2026 event photo" className="absolute inset-0 h-full w-full object-cover" />
           <div aria-hidden="true" className={`fill-sm media-tint ${tints[i]}`} />
         </motion.div>
       </AnimatePresence>
@@ -169,8 +169,8 @@ export function Footer() {
           <p className="flex items-end gap-4">
             {/* A different root layout, so this is a full page load either way: a plain <a> is right. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" aria-label="NTU Women in Tech home" className="transition-opacity hover:opacity-70">
-              <span className="wit-logo block h-[44px] text-white max-md:h-[38px]" role="img" aria-label="NTU Women in Tech" />
+            <a href="/" aria-label="NTU Women in Tech home" className="shrink-0 transition-opacity hover:opacity-70">
+              <span className="wit-logo block h-[44px] w-[78px] text-white max-md:h-[38px] max-md:w-[68px]" role="img" aria-label="NTU Women in Tech" />
             </a>
             <span>{footer.based}</span>
           </p>

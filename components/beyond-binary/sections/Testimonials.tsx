@@ -77,7 +77,7 @@ export function Testimonials() {
       <InView threshold={0.05}>
         <div
           ref={zone}
-          className="u-anim relative flex h-[668px] items-center overflow-hidden rounded-box fill-night-glow max-md:h-[560px]"
+          className="u-anim relative flex h-[668px] items-center overflow-hidden rounded-box fill-night-glow max-md:h-[480px]"
         >
           <FollowCursor zoneRef={zone} size={126} className="bg-night/30 backdrop-blur-[13px]">
             <span className="flex items-center gap-3 text-[14px]">

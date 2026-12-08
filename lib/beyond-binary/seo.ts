@@ -14,7 +14,7 @@ export const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 
 export const TITLE = "Beyond Binary 2027: Hackathon and Ideathon at NTU Singapore";
 export const DESCRIPTION =
-  "Beyond Binary 2027 is NTU Women in Tech's flagship hackathon and ideathon, 9 to 13 February 2027 in Singapore. Two tracks, four industry problem statements and SGD 18,000 in cash prizes. Open to university students of every gender and degree, no coding needed for the Ideathon.";
+  "NTU Women in Tech's hackathon and ideathon, 9–13 Feb 2027 in Singapore. Two tracks, SGD 18,000 in prizes, open to all university students.";
 
 export const KEYWORDS = [
   "Beyond Binary 2027",

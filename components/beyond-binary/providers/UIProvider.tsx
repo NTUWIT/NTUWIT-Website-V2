@@ -1,20 +1,7 @@
 "use client";
 
 import type Lenis from "lenis";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-
-const subscribeStorage = (cb: () => void) => {
-  window.addEventListener("storage", cb);
-  return () => window.removeEventListener("storage", cb);
-};
-const readCookieChoice = (): "pending" | "accepted" | "custom" => {
-  try {
-    const v = localStorage.getItem("bb-cookies");
-    return v === "accepted" || v === "custom" ? v : "pending";
-  } catch {
-    return "pending";
-  }
-};
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 export type ModalKind = "reel" | "book" | "mail" | null;
 
@@ -26,8 +13,6 @@ type UI = {
   modal: ModalKind;
   openModal: (m: Exclude<ModalKind, null>) => void;
   closeModal: () => void;
-  cookies: "pending" | "accepted" | "custom";
-  setCookies: (v: "accepted" | "custom") => void;
   lenisRef: React.MutableRefObject<Lenis | null>;
   scrollTo: (target: string | number) => void;
 };
@@ -38,20 +23,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   const [introDone, setIntroDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal] = useState<ModalKind>(null);
-  // the saved choice is read from storage without an effect; a choice made now overrides it
-  const stored = useSyncExternalStore(subscribeStorage, readCookieChoice, () => "pending" as const);
-  const [chosen, setCookiesState] = useState<UI["cookies"] | null>(null);
-  const cookies = chosen ?? stored;
   const lenisRef = useRef<Lenis | null>(null);
-
-  const setCookies = useCallback((v: "accepted" | "custom") => {
-    setCookiesState(v);
-    try {
-      localStorage.setItem("bb-cookies", v);
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   // Lock smooth scroll while a modal is open
   useEffect(() => {
@@ -91,12 +63,10 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
         setModal(m);
       },
       closeModal: () => setModal(null),
-      cookies,
-      setCookies,
       lenisRef,
       scrollTo,
     }),
-    [introDone, menuOpen, modal, cookies, setCookies, scrollTo],
+    [introDone, menuOpen, modal, scrollTo],
   );
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
