@@ -21,6 +21,12 @@ const LIMITS = {
   // stops scripted floods of leaderboard names, not a busy room.
   guest: { limit: 30, window: "10 m" },
   rename: { limit: 5, window: "1 m" },
+  // WIT Elevate. Generous: they stop scripts, not a learner clicking quickly.
+  "el-attempt": { limit: 30, window: "1 m" },
+  // Autosave fires every 800 ms while typing.
+  "el-note": { limit: 90, window: "1 m" },
+  "el-layout": { limit: 10, window: "1 m" },
+  "el-quiz": { limit: 10, window: "1 m" },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

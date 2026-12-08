@@ -12,6 +12,15 @@ export type Visualization = { code: string; embedUrl: string; externalUrl: strin
 const LANG: Record<Language, string> = { python: "311", javascript: "js", cpp: "cpp", java: "java" };
 const NODES = NODE_TYPES;
 
+/** Python Tutor links for a complete program (also used by Elevate's code-stepping widgets). */
+export function tutorUrls(code: string, language: Language) {
+  const fragment = `code=${encodeURIComponent(code)}&mode=display&py=${LANG[language]}&curInstr=0`;
+  return {
+    externalUrl: `https://pythontutor.com/visualize.html?via=ai#${fragment}`,
+    embedUrl: `https://pythontutor.com/iframe-embed.html?via=ai#${fragment}&codeDivWidth=420&codeDivHeight=360`,
+  };
+}
+
 export function visualizationUnavailable(sig: VisualizationSignature): string | null {
   if (sig.requiresJudge) return "This problem uses judge-provided helpers. Visualization is not available for it yet; use Run to test your code.";
   return null;
@@ -117,9 +126,7 @@ export function buildVisualization({ language, source, signature: sig, input }: 
     const body = participant.replace(/^\s*import\s+[\w.*]+\s*;/gm, (line) => { imports.push(line.trim()); return ""; });
     code = `import java.util.*;\n${imports.join("\n")}\n${body}\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n${lines.map((l) => `        ${l}`).join("\n")}\n    }\n}\n`;
   }
-  const fragment = `code=${encodeURIComponent(code)}&mode=display&py=${LANG[language]}&curInstr=0`;
-  const externalUrl = `https://pythontutor.com/visualize.html?via=ai#${fragment}`;
-  const embedUrl = `https://pythontutor.com/iframe-embed.html?via=ai#${fragment}&codeDivWidth=420&codeDivHeight=360`;
+  const { externalUrl, embedUrl } = tutorUrls(code, language);
   if (code.length > 2000 || embedUrl.length > 5600) throw new Error("The code and input together are too large for Python Tutor. Use a smaller input or shorten the code.");
   return { code, embedUrl, externalUrl };
 }

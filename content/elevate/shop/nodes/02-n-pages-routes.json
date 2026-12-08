@@ -1,0 +1,329 @@
+{
+  "id": "n-pages-routes",
+  "title": "Pages and routes in Next.js",
+  "outcomeIds": [
+    "o-routes"
+  ],
+  "prerequisites": [
+    "n-request-response"
+  ],
+  "estMinutes": 12,
+  "why": "Every page of your shop, from the catalogue to the checkout, is a route. This is how you make one.",
+  "core": {
+    "explanation": "A route is a path a shopper can visit, such as /products. In the Next.js App Router, the folders inside the app folder decide your routes. To make a route visitable, put a file called page.tsx in its folder. app/page.tsx is the home page at /. app/products/page.tsx is the page at /products. app/products/shoes/page.tsx would be /products/shoes. A folder with no page.tsx gives you no page: visiting it gets a 404 response. The page.tsx file must default-export a React component; Next.js turns it into HTML and sends it back. You never write a list of routes anywhere. The folders are the list.",
+    "keyTerms": [
+      {
+        "term": "route",
+        "definition": "A path a shopper can visit, such as /products."
+      },
+      {
+        "term": "app folder",
+        "definition": "The folder whose subfolders become your routes."
+      },
+      {
+        "term": "page.tsx",
+        "definition": "The file that makes a folder's route visitable. It default-exports the page's component."
+      }
+    ],
+    "misconception": "The file name becomes the address, so products.tsx gives /products. In the App Router it is the folder name that counts, and the file inside must be called page.tsx."
+  },
+  "renditions": {
+    "visualiser": [
+      {
+        "type": "diagram",
+        "steps": [
+          {
+            "caption": "The app folder is the root. Its page.tsx is the route /.",
+            "md": "```\napp/\n  page.tsx            ->  /\n```"
+          },
+          {
+            "caption": "Add a folder called products with a page.tsx inside: a new route.",
+            "md": "```\napp/\n  page.tsx            ->  /\n  products/\n    page.tsx          ->  /products\n```"
+          },
+          {
+            "caption": "Folders inside folders make longer routes.",
+            "md": "```\napp/\n  products/\n    page.tsx          ->  /products\n    shoes/\n      page.tsx        ->  /products/shoes\n```"
+          },
+          {
+            "caption": "A folder without page.tsx, or a file with another name, makes no route. Visiting it gets a 404.",
+            "md": "```\napp/\n  cart/               ->  404 (no page.tsx)\n  about.tsx           ->  no route\n```"
+          }
+        ]
+      }
+    ],
+    "watcher": [
+      {
+        "type": "prose",
+        "md": "Listen to it like this. Picture your project's app folder as the map of your shop. Every folder inside it is a street name, and a street only has a door when there is a file called page.tsx in it. So app/products/page.tsx is the door at /products, and that path is a route. Make a folder called cart but leave it empty, and shoppers who walk up to /cart find no door: a 404. The name of the file never changes the address. Only the folders do."
+      },
+      {
+        "type": "callout",
+        "tone": "misconception",
+        "md": "products.tsx does not give you /products. Make a products folder and put page.tsx inside it."
+      }
+    ],
+    "scribe": [
+      {
+        "type": "reading",
+        "resource": "r-next-pages",
+        "sections": [
+          "Creating a page",
+          "Creating a nested route"
+        ],
+        "questions": [
+          "Which file makes a folder's route visitable?",
+          "What address would app/blog/page.tsx give you, and why?",
+          "What does the docs page say page.tsx must export?"
+        ]
+      },
+      {
+        "type": "prose",
+        "md": "Write down the folder and file you would create for each of these routes in your shop: /, /products, /cart and /about/team. Use the words route, app folder and page.tsx."
+      }
+    ],
+    "builder": [
+      {
+        "type": "lab",
+        "title": "Create your shop and its first route",
+        "intro": null,
+        "sections": [
+          {
+            "title": "Create the project",
+            "prose": "You make the project once, here, and keep it for the whole course. Later you will keep secrets in a file called .env.local. It stays out of git: create-next-app ignores it for you already.",
+            "steps": [
+              {
+                "instruction": "In a terminal, go to the folder where you keep projects, then run this.",
+                "expect": "Next.js installs the packages and finishes with \"Success! Created shop at\" and the folder path.",
+                "code": "npx create-next-app@latest shop --yes",
+                "lang": "bash"
+              },
+              {
+                "instruction": "Move into the new project.",
+                "expect": "Your prompt now ends in shop.",
+                "code": "cd shop",
+                "lang": "bash"
+              },
+              {
+                "instruction": "Start the development server, and keep this terminal open while you work.",
+                "expect": "The terminal shows \"Ready\" and the address localhost:3000.",
+                "code": "npm run dev",
+                "lang": "bash"
+              },
+              {
+                "instruction": "Open localhost:3000 in your browser.",
+                "expect": "The Next.js starter page. It comes from app/page.tsx, the route /."
+              }
+            ]
+          },
+          {
+            "title": "Add the products route",
+            "prose": "A new folder inside the app folder, with a page.tsx inside it, is a new route.",
+            "steps": [
+              {
+                "instruction": "In VS Code, open the shop folder. Inside the app folder, create a folder called products, and inside it a file called page.tsx with this code.",
+                "expect": "The file is saved at app/products/page.tsx.",
+                "file": "app/products/page.tsx",
+                "code": "export default function ProductsPage() {\n  return <h1>Products</h1>;\n}\n",
+                "lang": "tsx"
+              },
+              {
+                "instruction": "Open localhost:3000/products.",
+                "expect": "A page with the heading Products. You made a route without writing any address down."
+              },
+              {
+                "instruction": "Open localhost:3000/cart.",
+                "expect": "The Next.js 404 page: there is no app/cart/page.tsx yet."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tinkerer": [
+      {
+        "type": "sandbox",
+        "lang": "web",
+        "files": [
+          {
+            "name": "index.html",
+            "code": "<!doctype html>\n<html>\n<head><title>Pretend router</title></head>\n<body style=\"font-family: system-ui; padding: 1rem\">\n  <h1>Files and routes</h1>\n  <ul id=\"routes\" style=\"font-family: monospace\"></ul>\n  <script src=\"router.js\"></script>\n</body>\n</html>\n"
+          },
+          {
+            "name": "router.js",
+            "code": "// A pretend App Router: it turns files into routes, the way Next.js does.\n// It ignores the special folders you meet later, such as (groups) and [slugs].\nconst files = [\n  \"app/page.tsx\",\n  \"app/products/page.tsx\",\n  \"app/products/shoes/page.tsx\",\n  \"app/about/team.tsx\",\n];\n\nfunction routeFor(file) {\n  if (!file.startsWith(\"app/\")) return null;\n  if (file !== \"app/page.tsx\" && !file.endsWith(\"/page.tsx\")) return null;\n  const folders = file.slice(4, -\"page.tsx\".length).replace(/\\/$/, \"\");\n  return \"/\" + folders;\n}\n\nconst list = document.getElementById(\"routes\");\nfor (const file of files) {\n  const route = routeFor(file);\n  const li = document.createElement(\"li\");\n  li.textContent = file + \"  ->  \" + (route ?? \"no route (404)\");\n  list.append(li);\n  console.log(file, \"->\", route);\n}\n"
+          }
+        ],
+        "goals": [
+          "Add a file to the list so the route /cart exists. Which name did it need inside the app folder?",
+          "Make the route /about/team appear.",
+          "Add a route three folders deep, and predict it before you run it."
+        ],
+        "breakIt": [
+          "Rename app/products/page.tsx to app/products/index.tsx. What happens to the route?",
+          "Add a file outside the app folder, such as pages/shop.tsx. Does it become a route?"
+        ]
+      }
+    ],
+    "puzzler": [
+      {
+        "type": "challenge",
+        "prompt": "A project has exactly these files:\n\n```\napp/page.tsx\napp/products/page.tsx\napp/products/shoes.tsx\napp/cart/page.tsx\napp/checkout/\napp/about/team/page.tsx\n```\n\nWhich of these addresses show a page, and which get a 404? /, /products, /products/shoes, /cart, /checkout, /about, /about/team. Decide for each before reading on."
+      },
+      {
+        "type": "prose",
+        "md": "Pages: /, /products, /cart and /about/team. 404: /products/shoes (shoes.tsx is not called page.tsx), /checkout (an empty folder), and /about (the about folder has no page.tsx of its own, even though a folder inside it does). The rule is one rule: inside the app folder, a route exists exactly where a folder holds a page.tsx."
+      }
+    ],
+    "collaborator": [
+      {
+        "type": "discussion",
+        "question": "Someone on your team makes app/products.tsx and cannot see their page at /products. What would you tell them, using the words route, app folder and page.tsx?",
+        "teachBack": "Explain to a partner how Next.js turns folders into routes. Then sketch three folders and ask them to name each route."
+      }
+    ]
+  },
+  "sayItBack": "In your own words: how does Next.js decide which routes your shop has?",
+  "check": [
+    {
+      "id": "pr-file",
+      "type": "mcq",
+      "outcomeId": "o-routes",
+      "difficulty": 1,
+      "misconception": "The file name becomes the address.",
+      "prompt": "You create app/products.tsx and open /products. What do you see?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The page from products.tsx."
+        },
+        {
+          "id": "b",
+          "text": "A 404, because there is no products folder with a page.tsx in it."
+        },
+        {
+          "id": "c",
+          "text": "An error asking you to register the route."
+        }
+      ],
+      "answer": "b",
+      "explanation": "In the App Router, folders make routes and the file inside must be called page.tsx. Move the code to app/products/page.tsx."
+    },
+    {
+      "id": "pr-name",
+      "type": "fill",
+      "outcomeId": "o-routes",
+      "difficulty": 1,
+      "prompt": "To make the folder app/cart a route, the file inside it must be called ___.",
+      "accept": [
+        "page.tsx",
+        "page.js",
+        "page.jsx"
+      ],
+      "explanation": "page.tsx (or page.js and page.jsx in a JavaScript project) is the file that makes a folder's route visitable."
+    },
+    {
+      "id": "pr-match",
+      "type": "match",
+      "outcomeId": "o-routes",
+      "difficulty": 2,
+      "prompt": "Match each file to the address it serves.",
+      "left": [
+        "app/page.tsx",
+        "app/products/page.tsx",
+        "app/products/shoes/page.tsx",
+        "app/about/team/page.tsx"
+      ],
+      "right": [
+        "/",
+        "/products",
+        "/products/shoes",
+        "/about/team"
+      ],
+      "answer": [
+        [
+          "app/page.tsx",
+          "/"
+        ],
+        [
+          "app/products/page.tsx",
+          "/products"
+        ],
+        [
+          "app/products/shoes/page.tsx",
+          "/products/shoes"
+        ],
+        [
+          "app/about/team/page.tsx",
+          "/about/team"
+        ]
+      ],
+      "explanation": "Drop app/ and page.tsx from the path; the folders left over are the route. Nothing left over means the home page, /."
+    },
+    {
+      "id": "pr-spot",
+      "type": "spot",
+      "outcomeId": "o-routes",
+      "difficulty": 2,
+      "prompt": "Which of these files will never be a page?",
+      "lines": [
+        {
+          "id": "l1",
+          "code": "app/page.tsx"
+        },
+        {
+          "id": "l2",
+          "code": "app/cart/page.tsx"
+        },
+        {
+          "id": "l3",
+          "code": "app/checkout/index.tsx"
+        },
+        {
+          "id": "l4",
+          "code": "app/about/team/page.tsx"
+        }
+      ],
+      "answer": "l3",
+      "explanation": "index.tsx is not a special name in the App Router. The checkout route needs app/checkout/page.tsx."
+    },
+    {
+      "id": "pr-export",
+      "type": "mcq",
+      "outcomeId": "o-routes",
+      "difficulty": 2,
+      "prompt": "What must app/products/page.tsx contain for Next.js to show it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A default export of a React component."
+        },
+        {
+          "id": "b",
+          "text": "A line registering the address /products."
+        },
+        {
+          "id": "c",
+          "text": "An HTML file called products.html beside it."
+        }
+      ],
+      "answer": "a",
+      "explanation": "Next.js renders the component that page.tsx exports by default and sends the result as the response. There is no list of routes to register."
+    }
+  ],
+  "useIt": "Your shop's catalogue lives at app/products/page.tsx, and every later page (cart, checkout) is another folder with a page.tsx.",
+  "promptHooks": [
+    {
+      "pill": "hint",
+      "extra": "If I am stuck on a route, ask me to list my app folder before giving any hint."
+    }
+  ],
+  "resourceWishes": [
+    "Watcher: a short video (under 6 minutes) showing App Router folders and page.tsx files becoming routes."
+  ],
+  "widgetWishes": [
+    "A folder-tree widget: add folders and files under app/ and see which routes exist."
+  ],
+  "gaps": [
+    "Watcher: no video segment in the resource table covers the App Router, so this rendition is narration only."
+  ]
+}

@@ -77,6 +77,7 @@ assert.equal(ERROR_STATUS.UNAUTHENTICATED, 401);
 assert.equal(ERROR_STATUS.INVALID, 400);
 assert.equal(ERROR_STATUS.RATE_LIMITED, 429);
 assert.equal(ERROR_STATUS.JUDGE_UNAVAILABLE, 503);
+assert.equal(ERROR_STATUS.FORBIDDEN, 403);
 
 /* ---------- HTTP half: only what works without a session ---------- */
 

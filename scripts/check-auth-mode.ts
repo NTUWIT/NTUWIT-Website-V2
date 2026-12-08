@@ -134,6 +134,10 @@ assert.equal(view("none", {}, "/admin/problems/new"), "account");
 assert.equal(view("none", { guest: GUEST }, "/admin"), "account", "a guest is not signed in for admin");
 assert.equal(view("none", { clerk: CLERK }, "/admin"), "redirect");
 assert.equal(view("none", { clerk: CLERK, guest: GUEST }, "/admin"), "redirect");
+// Elevate is Clerk-only in the same way; "/elevated" is not under it.
+assert.equal(view("none", { guest: GUEST }, "/elevate/home"), "account", "a guest never reaches Elevate");
+assert.equal(view("none", { clerk: CLERK }, "/elevate"), "redirect");
+assert.equal(view("none", { guest: GUEST }, "/elevated"), "redirect");
 
 /* ---------- guest cookie signing ---------- */
 

@@ -1,0 +1,331 @@
+{
+  "id": "n-components-props",
+  "title": "Components, props and lists",
+  "outcomeIds": [
+    "o-components"
+  ],
+  "prerequisites": [
+    "n-pages-routes"
+  ],
+  "estMinutes": 14,
+  "why": "Your shop shows dozens of products. You write one product card, once, and let the data fill it in.",
+  "core": {
+    "explanation": "A component is a function that returns a piece of the page. ProductCard could show one product's name and price. Props are the inputs you give it, written like HTML attributes: <ProductCard name=\"Mug\" price={12} />. Inside, the component reads them from its first argument. The same component with different props shows a different product, so you write the card once. A shop keeps its products in an array. To turn the array into cards, call map on it: map runs a function on every item and gives back a new array, here an array of cards. Each card in a list needs a key, a value unique among its neighbours such as the product id, so React can tell the cards apart when the list changes.",
+    "keyTerms": [
+      {
+        "term": "component",
+        "definition": "A function that returns a piece of the page, such as one product card."
+      },
+      {
+        "term": "props",
+        "definition": "The inputs a component receives, written like HTML attributes."
+      },
+      {
+        "term": "map",
+        "definition": "An array method that runs a function on every item and returns a new array."
+      },
+      {
+        "term": "key",
+        "definition": "A value, unique within the list, that lets React tell list items apart."
+      }
+    ],
+    "misconception": "Using the array index as the key is fine. It quietly breaks when products are added, removed or reordered, because a card's index changes while it is still the same product."
+  },
+  "renditions": {
+    "visualiser": [
+      {
+        "type": "diagram",
+        "steps": [
+          {
+            "caption": "Start with an array of products.",
+            "md": "```js\n[ { id: \"p1\", name: \"Canvas tote\", price: 18 },\n  { id: \"p2\", name: \"Enamel mug\",  price: 12 } ]\n```"
+          },
+          {
+            "caption": "map takes each product in turn and calls the component with it as props.",
+            "md": "```\np1  ->  <ProductCard name=\"Canvas tote\" price={18} />\np2  ->  <ProductCard name=\"Enamel mug\"  price={12} />\n```"
+          },
+          {
+            "caption": "The result is a new array: one card per product, from one component."
+          },
+          {
+            "caption": "Each card gets a key from its product id. If the mug moves to the top, React still knows which card is which.",
+            "md": "```\nkey=\"p2\"  Enamel mug\nkey=\"p1\"  Canvas tote\n```"
+          }
+        ]
+      }
+    ],
+    "watcher": [
+      {
+        "type": "prose",
+        "md": "Here it is, talked through. A component is a function that hands back a piece of the page: say, one product card. You do not write a card for every product. You write ProductCard once and feed it props, the inputs, like name and price, which look just like HTML attributes. Your products sit in an array, and map walks along that array, calling ProductCard for each one and collecting the cards into a new array. The last piece is the key. Every card in the list gets one, usually the product's id, so when the list changes React knows which card is which."
+      },
+      {
+        "type": "callout",
+        "tone": "misconception",
+        "md": "Do not use the position in the array as the key. When a product is added or removed, every card after it changes position, and React mixes them up."
+      }
+    ],
+    "scribe": [
+      {
+        "type": "reading",
+        "resource": "r-react-props",
+        "sections": [
+          "Passing props to a component",
+          "Specifying a default value for a prop"
+        ],
+        "questions": [
+          "Where does a component read its props from?",
+          "How would you give price a default of 0?"
+        ]
+      },
+      {
+        "type": "reading",
+        "resource": "r-react-lists",
+        "sections": [
+          "Rendering data from arrays",
+          "Keeping list items in order with key",
+          "Where to get your key"
+        ],
+        "questions": [
+          "Why does React need a key on each list item?",
+          "Where does the page suggest a key should come from?"
+        ]
+      },
+      {
+        "type": "prose",
+        "md": "Write a short paragraph for your notes explaining how one component becomes a whole product list. Use component, props, map and key."
+      }
+    ],
+    "builder": [
+      {
+        "type": "lab",
+        "title": "Show your products as cards",
+        "intro": "Keep npm run dev running in its own terminal.",
+        "sections": [
+          {
+            "title": "Data and a component",
+            "prose": null,
+            "steps": [
+              {
+                "instruction": "Create lib/products.ts in the project root with this array of products.",
+                "expect": "The file is saved. Nothing changes in the browser yet.",
+                "file": "lib/products.ts",
+                "code": "export type Product = { id: string; name: string; price: number };\n\nexport const products: Product[] = [\n  { id: \"p1\", name: \"Canvas tote\", price: 18 },\n  { id: \"p2\", name: \"Enamel mug\", price: 12 },\n  { id: \"p3\", name: \"Notebook\", price: 9 },\n];\n",
+                "lang": "ts"
+              },
+              {
+                "instruction": "Create components/ProductCard.tsx. This component reads name and price from its props.",
+                "expect": "The file is saved.",
+                "file": "components/ProductCard.tsx",
+                "code": "type Props = { name: string; price: number };\n\nexport function ProductCard({ name, price }: Props) {\n  return (\n    <li>\n      <h2>{name}</h2>\n      <p>£{price}</p>\n    </li>\n  );\n}\n",
+                "lang": "tsx"
+              },
+              {
+                "instruction": "Replace app/products/page.tsx with this. map turns each product into a ProductCard, with the product id as its key.",
+                "expect": "localhost:3000/products shows three products, each with a name and a price.",
+                "file": "app/products/page.tsx",
+                "code": "import { ProductCard } from \"@/components/ProductCard\";\nimport { products } from \"@/lib/products\";\n\nexport default function ProductsPage() {\n  return (\n    <main>\n      <h1>Products</h1>\n      <ul>\n        {products.map((product) => (\n          <ProductCard key={product.id} name={product.name} price={product.price} />\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+                "lang": "tsx"
+              }
+            ]
+          },
+          {
+            "title": "See what the key is for",
+            "prose": null,
+            "steps": [
+              {
+                "instruction": "Delete key={product.id} from the ProductCard line and save. Open the browser console (Cmd+Option+J on macOS, Ctrl+Shift+J on Windows and Linux) and reload.",
+                "expect": "A warning that each child in a list should have a unique \"key\" prop."
+              },
+              {
+                "instruction": "Put key={product.id} back and reload.",
+                "expect": "The warning is gone and the three cards still show."
+              },
+              {
+                "instruction": "Add a fourth product to lib/products.ts with id p4.",
+                "expect": "Four cards at /products. You changed the data, not the page."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tinkerer": [
+      {
+        "type": "sandbox",
+        "lang": "web",
+        "files": [
+          {
+            "name": "index.html",
+            "code": "<!doctype html>\n<html>\n<head><title>Product cards</title></head>\n<body style=\"font-family: system-ui; padding: 1rem\">\n  <h1>Products</h1>\n  <ul id=\"list\"></ul>\n  <script src=\"cards.js\"></script>\n</body>\n</html>\n"
+          },
+          {
+            "name": "cards.js",
+            "code": "// A component is a function that returns a piece of the page.\n// Here it returns HTML text; in React it returns JSX.\nfunction ProductCard(props) {\n  return `<li><h2>${props.name}</h2><p>£${props.price}</p></li>`;\n}\n\nconst products = [\n  { id: \"p1\", name: \"Canvas tote\", price: 18 },\n  { id: \"p2\", name: \"Enamel mug\", price: 12 },\n];\n\n// map runs ProductCard on every product and gives back a new array of cards.\nconst cards = products.map((product) => ProductCard(product));\nconsole.log(cards.length, \"cards\");\ndocument.getElementById(\"list\").innerHTML = cards.join(\"\");\n"
+          }
+        ],
+        "goals": [
+          "Add a third product. Notice that the component did not change.",
+          "Give ProductCard a new prop, colour, and show it on each card.",
+          "This sandbox has no React, so there is no key. Write a comment saying which field you would use as the key in React, and why."
+        ],
+        "breakIt": [
+          "Call map with a function that forgets to return anything. What ends up in the list?",
+          "Pass props with a misspelt name, such as nmae. What shows on the card?"
+        ]
+      }
+    ],
+    "puzzler": [
+      {
+        "type": "challenge",
+        "prompt": "Without running anything, work out what this logs:\n\n```js\nconst products = [\n  { id: \"p1\", name: \"Tote\", price: 18 },\n  { id: \"p2\", name: \"Mug\", price: 12 },\n  { id: \"p3\", name: \"Pen\", price: 3 },\n];\nconst cards = products.map((p) => p.name + \" £\" + p.price);\nconsole.log(cards.length);\nconsole.log(cards[0]);\n```\n\nThen: if each card were a React component in a list, what should its key be, and why not its position in the array?"
+      },
+      {
+        "type": "prose",
+        "md": "It logs 3, then Tote £18. map returns a new array the same length as the old one, with the function applied to each item: here each product becomes a label, as a component would become a card from its props. The key should be the product id. Positions change when the list changes; ids do not, so React can keep each card matched to its product."
+      }
+    ],
+    "collaborator": [
+      {
+        "type": "discussion",
+        "question": "A teammate copies the same card HTML ten times, once per product. How would you convince them to use one component with props instead, and where do map and key come in?",
+        "teachBack": "Teach a partner how an array of products becomes a list of cards. Ask them to explain back why the key should not be the array index."
+      }
+    ]
+  },
+  "sayItBack": "In your own words: how does one ProductCard component end up showing every product in your shop?",
+  "check": [
+    {
+      "id": "cp-key",
+      "type": "mcq",
+      "outcomeId": "o-components",
+      "difficulty": 2,
+      "misconception": "The array index is a fine key.",
+      "prompt": "Your products list can be filtered and reordered. Which key should each ProductCard get?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The product's id."
+        },
+        {
+          "id": "b",
+          "text": "Its index in the array."
+        },
+        {
+          "id": "c",
+          "text": "A random number made on every render."
+        },
+        {
+          "id": "d",
+          "text": "No key: React works it out."
+        }
+      ],
+      "answer": "a",
+      "explanation": "The index changes when the list changes, so a card would be matched to the wrong product. A random number changes every render. The id stays with the product."
+    },
+    {
+      "id": "cp-predict",
+      "type": "predict",
+      "outcomeId": "o-components",
+      "difficulty": 2,
+      "lang": "javascript",
+      "prompt": "What does this print?",
+      "code": "const products = [\n  { name: \"Mug\", price: 12 },\n  { name: \"Tote\", price: 20 },\n];\nconst labels = products.map((p) => p.name + \" £\" + p.price);\nconsole.log(labels.length);\nconsole.log(labels[1]);",
+      "answer": "2\nTote £20",
+      "explanation": "map returns a new array with one result per item, so two labels. labels[1] is the second one, built from the second product."
+    },
+    {
+      "id": "cp-spot",
+      "type": "spot",
+      "outcomeId": "o-components",
+      "difficulty": 2,
+      "prompt": "Which line makes React warn in the console?",
+      "lines": [
+        {
+          "id": "l1",
+          "code": "export default function ProductsPage() {"
+        },
+        {
+          "id": "l2",
+          "code": "  return <ul>{products.map((product) => ("
+        },
+        {
+          "id": "l3",
+          "code": "    <ProductCard name={product.name} price={product.price} />"
+        },
+        {
+          "id": "l4",
+          "code": "  ))}</ul>;"
+        },
+        {
+          "id": "l5",
+          "code": "}"
+        }
+      ],
+      "answer": "l3",
+      "explanation": "Each ProductCard made by map needs a key, such as key={product.id}. Without one, React warns that each child in a list should have a unique key."
+    },
+    {
+      "id": "cp-props",
+      "type": "fill",
+      "outcomeId": "o-components",
+      "difficulty": 1,
+      "prompt": "In <ProductCard name=\"Mug\" price={12} />, name and price are the component's ___.",
+      "accept": [
+        "props",
+        "prop"
+      ],
+      "explanation": "name and price are props: the inputs the component reads from its first argument."
+    },
+    {
+      "id": "cp-keys",
+      "type": "multi",
+      "outcomeId": "o-components",
+      "difficulty": 3,
+      "prompt": "Which would make good keys for a list of product cards? Choose all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The product id from your data"
+        },
+        {
+          "id": "b",
+          "text": "The product's stock code, unique per product"
+        },
+        {
+          "id": "c",
+          "text": "The index from map"
+        },
+        {
+          "id": "d",
+          "text": "Math.random()"
+        },
+        {
+          "id": "e",
+          "text": "The product name, when two products can share a name"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "A key must be unique in the list and stay the same for the same product. Ids and unique stock codes do; indexes shift, random numbers change every render, and shared names clash."
+    }
+  ],
+  "useIt": "Your catalogue page maps over your products and renders a ProductCard for each one, keyed by id. Later the array comes from MongoDB instead of a file.",
+  "promptHooks": [
+    {
+      "pill": "connect",
+      "extra": "Connect props and map to how my product data will later come from a database."
+    }
+  ],
+  "resourceWishes": [
+    "Watcher: a short video (under 6 minutes) on React props and rendering lists with keys."
+  ],
+  "widgetWishes": [
+    "A widget that maps an array of objects to rendered cards and shows what happens to keys on reorder."
+  ],
+  "gaps": [
+    "Watcher: no video segment in the resource table covers props and lists, so this rendition is narration only."
+  ]
+}

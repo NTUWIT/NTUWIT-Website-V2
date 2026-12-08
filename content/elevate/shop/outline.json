@@ -1,0 +1,41 @@
+{
+  "slug": "shop",
+  "units": [
+    {
+      "id": "u-first-page",
+      "title": "Your first shop page",
+      "nodes": [
+        {
+          "id": "n-request-response",
+          "title": "What happens when you open a page",
+          "prerequisites": [],
+          "estMinutes": 10
+        },
+        {
+          "id": "n-pages-routes",
+          "title": "Pages and routes in Next.js",
+          "prerequisites": [
+            "n-request-response"
+          ],
+          "estMinutes": 12
+        },
+        {
+          "id": "n-components-props",
+          "title": "Components, props and lists",
+          "prerequisites": [
+            "n-pages-routes"
+          ],
+          "estMinutes": 14
+        },
+        {
+          "id": "n-tailwind-grid",
+          "title": "Laying out the shop with Tailwind",
+          "prerequisites": [
+            "n-components-props"
+          ],
+          "estMinutes": 12
+        }
+      ]
+    }
+  ]
+}

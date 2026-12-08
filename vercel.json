@@ -1,4 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"]
+  "regions": ["sin1"],
+  "crons": [
+    { "path": "/api/elevate/cron/nudge", "schedule": "0 11 * * *" },
+    { "path": "/api/elevate/cron/links", "schedule": "0 3 * * 1" }
+  ]
 }

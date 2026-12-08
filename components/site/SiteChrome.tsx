@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Send, Globe, ArrowUpRight, Menu, X } from "lucide-react";
+import { useUser } from "@clerk/nextjs";
 
 import { Github, Instagram, Linkedin } from "./BrandIcons";
 
@@ -21,7 +22,18 @@ const NAV = [
   { to: "/ide", label: "WIT IDE" },
 ];
 
+/**
+ * The header's links. "Elevate" appears only for users with the Elevate flag
+ * (D9). Reading the flag on the client is fine here: it only hides a link, and
+ * every Elevate page checks the flag again on the server.
+ */
+function useNav() {
+  const { user } = useUser();
+  return user?.publicMetadata?.elevate === true ? [...NAV, { to: "/elevate", label: "Elevate" }] : NAV;
+}
+
 export function SiteHeader() {
+  const nav = useNav();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -97,7 +109,7 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <NavLink
                 key={n.to}
                 href={n.to}
@@ -148,7 +160,7 @@ export function SiteHeader() {
                 className="absolute right-0 top-12 z-50 w-60 rounded-lg border border-hairline bg-background/95 p-2 shadow-pop backdrop-blur-md"
               >
                 <div className="flex flex-col">
-                  {NAV.map((n) => (
+                  {nav.map((n) => (
                     <NavLink
                       key={n.to}
                       href={n.to}

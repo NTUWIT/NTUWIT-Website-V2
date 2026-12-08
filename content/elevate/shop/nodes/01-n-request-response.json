@@ -1,0 +1,347 @@
+{
+  "id": "n-request-response",
+  "title": "What happens when you open a page",
+  "outcomeIds": [
+    "o-request"
+  ],
+  "prerequisites": [],
+  "estMinutes": 10,
+  "why": "Every page of your shop reaches a shopper this way. When something breaks later, knowing the trip tells you where to look.",
+  "core": {
+    "explanation": "When you type an address and press Enter, your browser sends a request to a server. The request names a method, GET to fetch something or POST to send something, and a path, such as /products. The server works out what to send back and replies with a response. Every response starts with a status code: 200 means here it is, 404 means nothing lives at that path, and 500 means the server itself went wrong. The body of the response is usually HTML, which the browser turns into the page you see. One page often needs more requests after the first, for its CSS, images and scripts. In your shop, Next.js is the server: it decides what to send back for each path.",
+    "keyTerms": [
+      {
+        "term": "request",
+        "definition": "What the browser sends: a method (GET or POST) and a path."
+      },
+      {
+        "term": "response",
+        "definition": "What the server sends back: a status code, then a body such as HTML."
+      },
+      {
+        "term": "status code",
+        "definition": "A number at the start of a response saying how it went: 200, 404, 500."
+      },
+      {
+        "term": "server",
+        "definition": "The program that receives requests and decides each response. In your shop, Next.js."
+      }
+    ],
+    "misconception": "A 404 means the server or the internet is down. It does not: the server answered, it just has nothing at that path."
+  },
+  "renditions": {
+    "visualiser": [
+      {
+        "type": "interactive",
+        "widget": "request-lifecycle",
+        "params": {
+          "method": "GET",
+          "path": "/products",
+          "status": 200
+        },
+        "prompt": "Step the request from the browser to the server and back. Stop at the stage where the status code is decided, and notice that the response carries it home."
+      },
+      {
+        "type": "interactive",
+        "widget": "request-lifecycle",
+        "params": {
+          "method": "GET",
+          "path": "/prodcts",
+          "status": 404
+        },
+        "prompt": "Same trip, with a typo in the path. Watch how far the request gets before the 404 appears. The server is still answering."
+      },
+      {
+        "type": "diagram",
+        "steps": [
+          {
+            "caption": "The browser sends a request: GET /products."
+          },
+          {
+            "caption": "The server looks for something at /products."
+          },
+          {
+            "caption": "The server replies with a response: status code 200 and some HTML."
+          },
+          {
+            "caption": "The browser reads the HTML and asks for the CSS and images it mentions: more requests."
+          }
+        ]
+      }
+    ],
+    "watcher": [
+      {
+        "type": "video",
+        "resource": "r-tutorial",
+        "start": 0,
+        "end": 300,
+        "watchFor": [
+          "Count the different pages in the finished shop. Each one is a path the server answers with a response.",
+          "Every time the page changes, imagine the browser sending a new request."
+        ]
+      },
+      {
+        "type": "prose",
+        "md": "Here is the trip in words, the way you would explain it out loud. You press Enter. Your browser sends a request to a server, naming a method, GET, and a path, say /products. The server decides what lives there and sends back a response. The first thing in that response is a status code. 200: here it is. 404: there is nothing at that path, but the server is fine. 500: the server itself went wrong. Then comes the body, usually HTML, which your browser paints as the page."
+      },
+      {
+        "type": "callout",
+        "tone": "misconception",
+        "md": "A 404 does not mean the site is down. The server heard you and answered. It is telling you the path is wrong."
+      }
+    ],
+    "scribe": [
+      {
+        "type": "reading",
+        "resource": "r-mdn-http",
+        "sections": [
+          "Components of HTTP-based systems",
+          "HTTP flow",
+          "HTTP Messages"
+        ],
+        "questions": [
+          "Who sends the request, and who sends the response?",
+          "Where in a response does the status code sit?",
+          "What does MDN call the program that answers, and what is it called in your shop?"
+        ]
+      },
+      {
+        "type": "prose",
+        "md": "In your notes, write the trip from pressing Enter to seeing the page in five sentences or fewer. Use the words request, response, server and status code. Then write one sentence on what a 404 tells you, and what it does not."
+      }
+    ],
+    "builder": [
+      {
+        "type": "lab",
+        "title": "Watch real requests in your browser",
+        "intro": "You do not need the project for this one. Use Chrome, Edge or Firefox.",
+        "sections": [
+          {
+            "title": "See the requests",
+            "prose": "The Network tab lists every request the page makes, with the status code of each response from the server.",
+            "steps": [
+              {
+                "instruction": "Open any website you like in a new tab.",
+                "expect": "The page loads as normal."
+              },
+              {
+                "instruction": "Open the developer tools: press Cmd+Option+I on macOS, or F12 on Windows and Linux. Click the Network tab.",
+                "expect": "An empty table with columns including Name, Status and Type."
+              },
+              {
+                "instruction": "Reload the page with the Network tab open.",
+                "expect": "Rows fill the table. The first row is the HTML document, with 200 in the Status column. More rows follow for CSS, images and scripts."
+              },
+              {
+                "instruction": "Click the first row, then the Headers tab beside it.",
+                "expect": "You see the Request Method (GET), the Request URL with its path, and the Status Code (200)."
+              }
+            ]
+          },
+          {
+            "title": "Ask for something that is not there",
+            "prose": null,
+            "steps": [
+              {
+                "instruction": "In the address bar, add /this-page-does-not-exist to the end of the address and press Enter.",
+                "expect": "The site shows its not-found page, and the first row in the Network tab has 404 in the Status column. The server still sent a response."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tinkerer": [
+      {
+        "type": "sandbox",
+        "lang": "web",
+        "files": [
+          {
+            "name": "index.html",
+            "code": "<!doctype html>\n<html>\n<head><title>Pretend server</title></head>\n<body style=\"font-family: system-ui; padding: 1rem\">\n  <h1>Pretend server</h1>\n  <p>Type a path and send a request.</p>\n  <input id=\"path\" value=\"/products\" />\n  <button id=\"send\">Send request</button>\n  <pre id=\"out\"></pre>\n  <script src=\"server.js\"></script>\n</body>\n</html>\n"
+          },
+          {
+            "name": "server.js",
+            "code": "// A pretend server: it gets a request and returns a response.\nfunction server(request) {\n  if (request.path === \"/\") return { status: 200, body: \"<h1>Home</h1>\" };\n  if (request.path === \"/products\") return { status: 200, body: \"<h1>Products</h1>\" };\n  return { status: 404, body: \"<h1>Not found</h1>\" };\n}\n\ndocument.getElementById(\"send\").onclick = () => {\n  const request = { method: \"GET\", path: document.getElementById(\"path\").value };\n  let response;\n  try {\n    response = server(request);\n  } catch (error) {\n    response = { status: 500, body: \"Server error: \" + error.message };\n  }\n  console.log(request.method, request.path, \"->\", response.status);\n  document.getElementById(\"out\").textContent = \"Status code: \" + response.status + \"\\n\\n\" + response.body;\n};\n"
+          }
+        ],
+        "goals": [
+          "Send a request for /products, then for /cart. Compare the status code of each response.",
+          "Change the server so /cart returns 200 with a heading of your own.",
+          "Add a path /about that returns a response with a paragraph about your shop."
+        ],
+        "breakIt": [
+          "Make the server throw an error for /checkout (try `throw new Error(\"no stock\")`). Which status code comes back?",
+          "Return a response with no status at all. What does the page show?"
+        ]
+      }
+    ],
+    "puzzler": [
+      {
+        "type": "challenge",
+        "prompt": "Three shoppers report problems. For each, decide whether their request reached the server, and which status code the response most likely had.\n\n1. Ana mistypes /prodcts and sees \"This page could not be found\".\n2. Ben opens /products and sees the products, but no pictures.\n3. Chloe opens /checkout and sees \"Internal Server Error\".\n\nWrite your three answers before you read on."
+      },
+      {
+        "type": "prose",
+        "md": "1. The request reached the server, which answered 404: nothing lives at /prodcts. 2. The page itself came back 200, but the images are separate requests, and those failed, probably with 404s. 3. The request reached the server, and the server went wrong while building the page: a 500. In all three, the server sent a response. A status code is the server telling you how it went."
+      }
+    ],
+    "collaborator": [
+      {
+        "type": "discussion",
+        "question": "Your friend says: \"I got a 404, so the website must be down.\" How would you explain what really happened, using the words request, response, server and status code?",
+        "teachBack": "Explain the trip from pressing Enter to seeing a page to someone who has never built a website, in under a minute. Ask them to tell you what a 404 means afterwards."
+      },
+      {
+        "type": "prose",
+        "md": "If you are working with someone, take turns: one of you names a status code (200, 404 or 500), the other describes a moment in a shop where a shopper would get that response from the server."
+      }
+    ]
+  },
+  "sayItBack": "In your own words: what travels from your browser to the server and back, and what does the status code tell you?",
+  "check": [
+    {
+      "id": "rr-404",
+      "type": "mcq",
+      "outcomeId": "o-request",
+      "difficulty": 1,
+      "misconception": "A 404 means the server is down.",
+      "prompt": "You open /prodcts (a typo) on a shop and see \"This page could not be found\". What happened?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The server is down."
+        },
+        {
+          "id": "b",
+          "text": "The server answered, with a 404: nothing lives at that path."
+        },
+        {
+          "id": "c",
+          "text": "The browser never sent the request."
+        },
+        {
+          "id": "d",
+          "text": "Your internet connection dropped."
+        }
+      ],
+      "answer": "b",
+      "explanation": "A not-found page is itself a response from the server. If the server were down, you would get no response at all, and the browser would show its own connection error instead."
+    },
+    {
+      "id": "rr-order",
+      "type": "order",
+      "outcomeId": "o-request",
+      "difficulty": 1,
+      "prompt": "Put the trip in order.",
+      "items": [
+        "The browser turns the HTML into a page.",
+        "You press Enter on an address.",
+        "The server replies with a status code and a body.",
+        "The browser sends a GET request for the path.",
+        "The server works out what to send back."
+      ],
+      "answer": [
+        "You press Enter on an address.",
+        "The browser sends a GET request for the path.",
+        "The server works out what to send back.",
+        "The server replies with a status code and a body.",
+        "The browser turns the HTML into a page."
+      ],
+      "explanation": "Request first, then the server decides, then the response comes back with its status code first, and only then can the browser draw the page."
+    },
+    {
+      "id": "rr-codes",
+      "type": "match",
+      "outcomeId": "o-request",
+      "difficulty": 2,
+      "prompt": "Match each status code to what the server is saying.",
+      "left": [
+        "200",
+        "301",
+        "404",
+        "500"
+      ],
+      "right": [
+        "Here it is.",
+        "It has moved: go here instead.",
+        "Nothing lives at this path.",
+        "I went wrong while answering."
+      ],
+      "answer": [
+        [
+          "200",
+          "Here it is."
+        ],
+        [
+          "301",
+          "It has moved: go here instead."
+        ],
+        [
+          "404",
+          "Nothing lives at this path."
+        ],
+        [
+          "500",
+          "I went wrong while answering."
+        ]
+      ],
+      "explanation": "Codes in the 200s mean success, 300s mean look elsewhere, 400s mean the request asked for something wrong, and 500s mean the server failed."
+    },
+    {
+      "id": "rr-method",
+      "type": "fill",
+      "outcomeId": "o-request",
+      "difficulty": 1,
+      "prompt": "When you type an address and press Enter, the browser's request uses the method ___.",
+      "accept": [
+        "GET"
+      ],
+      "explanation": "Opening a page sends a GET request: it asks for something. POST is for sending something, such as a filled-in checkout form."
+    },
+    {
+      "id": "rr-many",
+      "type": "multi",
+      "outcomeId": "o-request",
+      "difficulty": 2,
+      "prompt": "Opening one product page can make the browser send which of these requests? Choose all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "One for the HTML of the page"
+        },
+        {
+          "id": "b",
+          "text": "One for each stylesheet"
+        },
+        {
+          "id": "c",
+          "text": "One for each product image"
+        },
+        {
+          "id": "d",
+          "text": "One for every other page in the shop"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "The HTML comes first, and it mentions the CSS and images, which the browser then requests one by one. Other pages are only requested when you visit them."
+    }
+  ],
+  "useIt": "Your shop's home page, product pages and checkout are each a path your Next.js server answers with a response.",
+  "promptHooks": [
+    {
+      "pill": "wrong",
+      "extra": "If the mistake is about a status code, ask me which part of the trip I think failed before explaining."
+    }
+  ],
+  "resourceWishes": [],
+  "widgetWishes": [],
+  "gaps": [
+    "Watcher: r-tutorial segment timestamps are unknown; set start and end at review.",
+    "Watcher: check that the first five minutes of r-tutorial show the finished shop."
+  ]
+}

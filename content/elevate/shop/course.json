@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "slug": "shop",
+  "title": "Build a shop with Next.js",
+  "summary": "Build a working online shop with Next.js, Tailwind, MongoDB and S3, one page at a time. By the end you have a catalogue, a database of products, image uploads and a checkout you made yourself.",
+  "audience": "Beginners who have written a little HTML or JavaScript, or none at all, and want to build something real. About two hours a week.",
+  "version": 1,
+  "status": "draft",
+  "outcomes": [
+    {
+      "id": "o-request",
+      "text": "Explain what happens between typing an address and seeing a page, including status codes."
+    },
+    {
+      "id": "o-routes",
+      "text": "Create pages in the Next.js App Router by adding folders and page.tsx files."
+    },
+    {
+      "id": "o-components",
+      "text": "Build a React component that takes props, and render a list of them from an array."
+    },
+    {
+      "id": "o-tailwind",
+      "text": "Lay out a responsive product grid with Tailwind utility classes."
+    }
+  ],
+  "resources": [
+    {
+      "id": "r-tutorial",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=hlh1zR2Wjvs",
+      "title": "E-Commerce tutorial with Next.js, React, Tailwind, MongoDB and Stripe",
+      "provider": "Coding With Dawid (YouTube)",
+      "durationSec": 7728,
+      "licenceNote": "Standard YouTube licence. Played through the YouTube embed only, never downloaded or rehosted. Confirm the creator is happy with course use before publishing.",
+      "verifiedAt": null
+    },
+    {
+      "id": "r-mdn-http",
+      "kind": "docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+      "title": "An overview of HTTP",
+      "provider": "MDN Web Docs",
+      "licenceNote": "CC-BY-SA 2.5. Linked, not copied.",
+      "verifiedAt": null
+    },
+    {
+      "id": "r-next-pages",
+      "kind": "docs",
+      "url": "https://nextjs.org/docs/app/getting-started/layouts-and-pages",
+      "title": "Layouts and Pages",
+      "provider": "Next.js docs",
+      "licenceNote": "Linked, not copied.",
+      "verifiedAt": null
+    },
+    {
+      "id": "r-react-props",
+      "kind": "docs",
+      "url": "https://react.dev/learn/passing-props-to-a-component",
+      "title": "Passing Props to a Component",
+      "provider": "React docs",
+      "licenceNote": "CC-BY 4.0. Linked, not copied.",
+      "verifiedAt": null
+    },
+    {
+      "id": "r-react-lists",
+      "kind": "docs",
+      "url": "https://react.dev/learn/rendering-lists",
+      "title": "Rendering Lists",
+      "provider": "React docs",
+      "licenceNote": "CC-BY 4.0. Linked, not copied.",
+      "verifiedAt": null
+    },
+    {
+      "id": "r-tailwind-utility",
+      "kind": "docs",
+      "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+      "title": "Styling with utility classes",
+      "provider": "Tailwind CSS docs",
+      "licenceNote": "Linked, not copied.",
+      "verifiedAt": null
+    },
+    {
+      "id": "r-tailwind-grid",
+      "kind": "docs",
+      "url": "https://tailwindcss.com/docs/grid-template-columns",
+      "title": "grid-template-columns",
+      "provider": "Tailwind CSS docs",
+      "licenceNote": "Linked, not copied.",
+      "verifiedAt": null
+    }
+  ],
+  "setup": {
+    "title": "Set up your computer",
+    "tools": [
+      {
+        "name": "Node.js",
+        "why": "Runs Next.js on your computer, and brings npm, which installs everything else the project needs.",
+        "install": {
+          "macos": "Download the LTS installer from nodejs.org and run it. If you already use Homebrew, run `brew install node` instead.",
+          "windows": "Download the LTS Windows installer (.msi) from nodejs.org and run it, keeping the default options. Or run `winget install OpenJS.NodeJS.LTS` in PowerShell.",
+          "linux": "Install nvm by following the instructions in its GitHub README, open a new terminal, then run `nvm install --lts`."
+        },
+        "check": {
+          "command": "node --version",
+          "expect": "A version of v20.9.0 or later, for example v22.12.0. Next.js does not run on anything older."
+        }
+      },
+      {
+        "name": "Git",
+        "why": "Saves snapshots of your project so you can undo mistakes and put the shop online later.",
+        "install": {
+          "macos": "Run `git --version` in Terminal. If Git is missing, macOS offers to install the Command Line Tools: accept and wait for it to finish.",
+          "windows": "Download Git for Windows from git-scm.com and run it, keeping the default options. Or run `winget install Git.Git` in PowerShell.",
+          "linux": "Run `sudo apt install git` on Debian or Ubuntu, or `sudo dnf install git` on Fedora."
+        },
+        "check": {
+          "command": "git --version",
+          "expect": "git version 2, followed by more numbers, for example git version 2.47.1."
+        }
+      },
+      {
+        "name": "Visual Studio Code",
+        "why": "The editor used in every lab. Any editor works, but the steps name VS Code's menus.",
+        "install": {
+          "macos": "Download it from code.visualstudio.com and drag it into Applications. Open it, press Cmd+Shift+P, and run \"Shell Command: Install 'code' command in PATH\".",
+          "windows": "Download the installer from code.visualstudio.com. Keep \"Add to PATH\" ticked. Open a new terminal afterwards.",
+          "linux": "Download the .deb or .rpm package from code.visualstudio.com and open it with your package installer, or run `sudo snap install code --classic`."
+        },
+        "check": {
+          "command": "code --version",
+          "expect": "Three lines: a version number such as 1.96.0, a long commit id, and your processor type."
+        }
+      }
+    ],
+    "envFile": {
+      "name": ".env.local",
+      "vars": [
+        {
+          "name": "MONGODB_URI",
+          "where": "MongoDB Atlas: your cluster, Connect, Drivers. Replace <password> with your database user's password. You need this from unit 3."
+        },
+        {
+          "name": "AWS_REGION",
+          "where": "The region your S3 bucket is in, for example eu-west-2. You need this from unit 4."
+        },
+        {
+          "name": "S3_BUCKET",
+          "where": "The name of the S3 bucket you create for product images. You need this from unit 4."
+        },
+        {
+          "name": "AWS_ACCESS_KEY_ID",
+          "where": "AWS IAM: an access key for a user allowed to use only that bucket. You need this from unit 4."
+        },
+        {
+          "name": "AWS_SECRET_ACCESS_KEY",
+          "where": "Shown once, next to the access key id, when you create the key. You need this from unit 4."
+        }
+      ]
+    }
+  },
+  "capstone": {
+    "title": "Your own shop",
+    "brief": "Build a shop for something you would like to sell: a product catalogue, product pages, images you upload yourself, a cart and a checkout. Every unit adds one part.",
+    "milestones": [
+      {
+        "id": "m-catalogue",
+        "title": "A product catalogue page with a responsive grid"
+      },
+      {
+        "id": "m-database",
+        "title": "Products stored in and read from MongoDB"
+      },
+      {
+        "id": "m-images",
+        "title": "Product images uploaded to S3"
+      },
+      {
+        "id": "m-checkout",
+        "title": "A cart and a checkout"
+      }
+    ]
+  },
+  "gaps": [
+    "Only the setup lab and unit 1 are written. Units 2 to 6 (product pages, MongoDB, S3 uploads, cart, checkout) come next (task 3.14a).",
+    "r-tutorial has no chapter list. Every watcher rendition needs its start and end set to the matching segment at review."
+  ],
+  "review": {
+    "reviewer": "Saba",
+    "reviewedAt": "2026-11-15"
+  }
+}

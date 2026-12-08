@@ -11,6 +11,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import type { ClassId, Modifiers } from "@/lib/elevate/classes";
+import type { Pack } from "@/lib/elevate/pack-schema";
 import type { Language } from "@/lib/languages";
 import type { Signature } from "@/lib/problems/signature";
 
@@ -170,3 +172,221 @@ export const eventSettings = pgTable("event_settings", {
 export type ProblemSet = typeof problemSets.$inferSelect;
 export type Problem = typeof problems.$inferSelect;
 export type TestCase = typeof testCases.$inferSelect;
+
+/* ---------- WIT Elevate (el_*). Isolated: nothing here references other tables. ---------- */
+
+// One row per learner, keyed by Clerk user id. Created when they first sort.
+export const elProfiles = pgTable("el_profiles", {
+  userId: text("user_id").primaryKey(),
+  class: text("class").$type<ClassId>(),
+  secondClass: text("second_class").$type<ClassId>(),
+  modifiers: jsonb("modifiers").$type<Modifiers>(),
+  guidance: text("guidance").$type<"more" | "less">(),
+  quizVersion: integer("quiz_version"),
+  sortedAt: timestamp("sorted_at", { withTimezone: true }),
+  // Unticked by default: no email without an explicit opt-in.
+  emailOptIn: boolean("email_opt_in").notNull().default(false),
+  tone: text("tone").$type<"gentle" | "cheeky" | "off">().notNull().default("gentle"),
+  // ISO weekday numbers (1 = Monday), at most two.
+  restDays: jsonb("rest_days").$type<number[]>().notNull().default([]),
+  // Opt-in to show the class name on the cohort card.
+  showClass: boolean("show_class").notNull().default(false),
+  // The class before the last switch, so a switch can be undone.
+  previousClass: text("previous_class").$type<ClassId>(),
+  // When the 14-day behaviour offer was shown (it is shown once).
+  offerAt: timestamp("offer_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Private engagement signals: one-tap survey answers. Never shown to anyone else.
+export const elSignals = pgTable(
+  "el_signals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    kind: text("kind").notNull(),
+    ref: text("ref"),
+    value: text("value").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("el_signals_user_idx").on(t.userId)],
+);
+
+// Every sorting run, kept for fairness monitoring and deletable on request.
+// Never rewritten: a new bank version only affects new rows.
+export const elQuizSessions = pgTable(
+  "el_quiz_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    bankVersion: integer("bank_version").notNull(),
+    answers: jsonb("answers").$type<Record<string, string>>().notNull(),
+    scores: jsonb("scores").$type<Record<ClassId, number>>().notNull(),
+    result: text("result").$type<ClassId>().notNull(),
+    // Set when the learner picked a different class on the reveal screen.
+    overriddenTo: text("overridden_to").$type<ClassId>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("el_quiz_sessions_user_idx").on(t.userId)],
+);
+
+// Published course packs. Immutable: a correction is a new version.
+export const elCourseVersions = pgTable(
+  "el_course_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    version: integer("version").notNull(),
+    hash: text("hash").notNull(),
+    content: jsonb("content").$type<Pack>().notNull(),
+    reviewer: text("reviewer").notNull(),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("el_course_versions_slug_version_idx").on(t.slug, t.version)],
+);
+
+// Which version a learner is on. They stay on it until their current unit ends.
+export const elEnrolments = pgTable(
+  "el_enrolments",
+  {
+    userId: text("user_id").notNull(),
+    slug: text("slug").notNull(),
+    versionId: uuid("version_id").notNull().references(() => elCourseVersions.id),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.slug] })],
+);
+
+export const elProgress = pgTable(
+  "el_progress",
+  {
+    userId: text("user_id").notNull(),
+    versionId: uuid("version_id").notNull().references(() => elCourseVersions.id),
+    nodeId: text("node_id").notNull(),
+    // open | done | gold. Locked is derived from prerequisites, never stored.
+    state: text("state").$type<"open" | "done" | "gold">().notNull().default("open"),
+    renditionsDone: jsonb("renditions_done").$type<ClassId[]>().notNull().default([]),
+    // Furthest second reached, per video resource id.
+    videoMax: jsonb("video_max").$type<Record<string, number>>().notNull().default({}),
+    // Ticked lab step ids.
+    labSteps: jsonb("lab_steps").$type<string[]>().notNull().default([]),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.versionId, t.nodeId] })],
+);
+
+export const elAttempts = pgTable(
+  "el_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    versionId: uuid("version_id").notNull().references(() => elCourseVersions.id),
+    itemId: text("item_id").notNull(),
+    correct: boolean("correct").notNull(),
+    response: jsonb("response").notNull(),
+    hinted: boolean("hinted").notNull().default(false),
+    ms: integer("ms"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("el_attempts_user_item_idx").on(t.userId, t.itemId)],
+);
+
+// One saved dashboard per learner, class and breakpoint. Other classes' layouts are kept.
+export const elLayouts = pgTable(
+  "el_layouts",
+  {
+    userId: text("user_id").notNull(),
+    class: text("class").$type<ClassId>().notNull(),
+    breakpoint: text("breakpoint").notNull(),
+    layout: jsonb("layout").$type<{ i: string; x: number; y: number; w: number; h: number }[]>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.class, t.breakpoint] })],
+);
+
+// Append-only XP log. The unique key makes a double submit pay once; totals are derived.
+export const elXpEvents = pgTable(
+  "el_xp_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    kind: text("kind").notNull(),
+    ref: text("ref").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("el_xp_events_user_kind_ref_idx").on(t.userId, t.kind, t.ref)],
+);
+
+// Dates are Singapore calendar days as YYYY-MM-DD text.
+export const elStreaks = pgTable("el_streaks", {
+  userId: text("user_id").primaryKey(),
+  current: integer("current").notNull().default(0),
+  longest: integer("longest").notNull().default(0),
+  lastActive: text("last_active"),
+  freezes: integer("freezes").notNull().default(0),
+  ashesValue: integer("ashes_value").notNull().default(0),
+  ashesAt: text("ashes_at"),
+  // Streaks that burned out more than 7 days ago, kept for the profile.
+  pastLives: jsonb("past_lives").$type<number[]>().notNull().default([]),
+  // The day the learner came back after ashes (drives the `reborn` mood).
+  rebornOn: text("reborn_on"),
+  goal: integer("goal"),
+});
+
+// One ts-fsrs card per answered item.
+export const elReviews = pgTable(
+  "el_reviews",
+  {
+    userId: text("user_id").notNull(),
+    itemId: text("item_id").notNull(),
+    versionId: uuid("version_id").notNull().references(() => elCourseVersions.id),
+    card: jsonb("card").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.itemId] }), index("el_reviews_user_due_idx").on(t.userId, t.dueAt)],
+);
+
+// One row per email sent. Unique on user and Singapore day: a retried cron run cannot send twice.
+export const elEmailLog = pgTable(
+  "el_email_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    template: text("template").notNull(),
+    mood: text("mood").notNull(),
+    day: text("day").notNull(),
+    providerId: text("provider_id"),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("el_email_log_user_day_idx").on(t.userId, t.day)],
+);
+
+// Latest result of the weekly oEmbed re-check, per course and video resource.
+export const elLinkChecks = pgTable(
+  "el_link_checks",
+  {
+    slug: text("slug").notNull(),
+    resourceId: text("resource_id").notNull(),
+    url: text("url").notNull(),
+    ok: boolean("ok").notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.slug, t.resourceId] })],
+);
+
+// One note per node (created on first keystroke) plus free notes (node_id null). Private to the author.
+export const elNotes = pgTable(
+  "el_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    slug: text("slug"),
+    nodeId: text("node_id"),
+    title: text("title").notNull().default(""),
+    doc: jsonb("doc").$type<unknown[]>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("el_notes_user_idx").on(t.userId), uniqueIndex("el_notes_user_node_idx").on(t.userId, t.slug, t.nodeId)],
+);

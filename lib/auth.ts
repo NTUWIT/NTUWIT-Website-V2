@@ -53,15 +53,35 @@ export async function currentGuestName(): Promise<string | null> {
  * no JWT template has to be configured.
  */
 export async function isAdmin(): Promise<boolean> {
+  return (await publicMetadata())?.role === "admin";
+}
+
+/**
+ * WIT Elevate is open only to Clerk users with `publicMetadata.elevate === true`,
+ * set by hand in the Clerk dashboard. Exactly `true`: `"true"` or `1` is a
+ * typo, not a grant. Read on every call, like the admin role, so removing the
+ * flag cuts access off on the next request. Being an admin is not enough.
+ */
+export async function hasElevateAccess(): Promise<boolean> {
+  return (await publicMetadata())?.elevate === true;
+}
+
+/** The flagged learner's Clerk id. Throws FORBIDDEN otherwise. */
+export async function requireElevate(): Promise<string> {
   const { userId } = await auth();
-  if (!userId) return false;
+  if (!userId || !(await hasElevateAccess())) throw new Error("FORBIDDEN");
+  return userId;
+}
+
+async function publicMetadata(): Promise<Record<string, unknown> | null> {
+  const { userId } = await auth();
+  if (!userId) return null;
   try {
     const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    return user.publicMetadata?.role === "admin";
+    return (await client.users.getUser(userId)).publicMetadata ?? null;
   } catch {
     // A Clerk outage must never accidentally grant access.
-    return false;
+    return null;
   }
 }
 

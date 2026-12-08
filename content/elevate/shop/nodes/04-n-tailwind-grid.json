@@ -1,0 +1,334 @@
+{
+  "id": "n-tailwind-grid",
+  "title": "Laying out the shop with Tailwind",
+  "outcomeIds": [
+    "o-tailwind"
+  ],
+  "prerequisites": [
+    "n-components-props"
+  ],
+  "estMinutes": 12,
+  "why": "A catalogue is only usable when the cards line up and fit the screen in front of the shopper, from a phone to a laptop.",
+  "core": {
+    "explanation": "Tailwind styles an element through utility classes in its className. Each utility class does one job: p-4 adds padding on every side, rounded-lg rounds the corners, font-semibold thickens the text. A catalogue usually sets its cards in a grid: grid turns the container into a grid, grid-cols-2 makes two equal columns, and gap-4 spaces the cards apart. Screens vary, so a class can apply only from a breakpoint upward: md:grid-cols-3 means three columns from the md width up. Tailwind is mobile first. A class with no prefix applies at every width, and a prefix such as md: switches a class on from that width upward, not only at it. The numbers are a spacing scale: p-4 is 1rem, which is 16 pixels at the default font size.",
+    "keyTerms": [
+      {
+        "term": "utility class",
+        "definition": "A Tailwind class that does one styling job, such as p-4 or font-semibold."
+      },
+      {
+        "term": "grid",
+        "definition": "A layout that sets items into columns; grid-cols-3 makes three equal ones."
+      },
+      {
+        "term": "padding",
+        "definition": "Space inside an element, between its border and its content. p-4 adds 1rem."
+      },
+      {
+        "term": "breakpoint",
+        "definition": "A screen width (sm, md, lg) from which a prefixed class starts to apply."
+      }
+    ],
+    "misconception": "md:grid-cols-3 means three columns on medium screens only. It means from the md width upward; the class with no prefix covers everything narrower."
+  },
+  "renditions": {
+    "visualiser": [
+      {
+        "type": "interactive",
+        "widget": "box-model",
+        "params": {
+          "content": [
+            200,
+            80
+          ],
+          "padding": 16,
+          "border": 1,
+          "margin": 0,
+          "locked": [
+            "margin"
+          ]
+        },
+        "prompt": "This is one product card. Drag the padding and watch the card grow while the content stays the same. p-4 is 16 pixels of padding; every utility class like it changes one thing."
+      },
+      {
+        "type": "diagram",
+        "steps": [
+          {
+            "caption": "Below the md breakpoint, only the unprefixed grid classes apply: two columns.",
+            "md": "```\nclass=\"grid grid-cols-2 gap-4 md:grid-cols-3\"\n\n[ card ][ card ]\n[ card ][ card ]\n```"
+          },
+          {
+            "caption": "From md upward, md:grid-cols-3 switches on as well and wins: three columns.",
+            "md": "```\n[ card ][ card ][ card ]\n[ card ]\n```"
+          },
+          {
+            "caption": "On an even wider screen it stays three: md: means from md up, not at md only."
+          }
+        ]
+      }
+    ],
+    "watcher": [
+      {
+        "type": "prose",
+        "md": "Here is how to think about it, spoken through. In Tailwind, you style by stacking utility classes on an element, each doing one job. p-4 gives a card padding all round; rounded-lg softens its corners. For the catalogue, you put grid on the list, grid-cols-2 for two columns and gap-4 for space between cards. Then the screen-size part, which trips most people up: md:grid-cols-3 does not mean on medium screens. It means from the md breakpoint and wider. Tailwind starts from the phone and adds rules as the screen grows."
+      },
+      {
+        "type": "callout",
+        "tone": "misconception",
+        "md": "A prefix like md: switches a class on from that width upward. Write the phone layout with no prefix, then add prefixes for bigger screens."
+      }
+    ],
+    "scribe": [
+      {
+        "type": "reading",
+        "resource": "r-tailwind-utility",
+        "sections": [
+          "Overview",
+          "Thinking in utility classes",
+          "Media queries and breakpoints"
+        ],
+        "questions": [
+          "What does mobile first mean for a class with no prefix?",
+          "Which prefix would make a style start at large screens?"
+        ]
+      },
+      {
+        "type": "reading",
+        "resource": "r-tailwind-grid",
+        "sections": [
+          "Specifying the grid columns",
+          "Responsive design"
+        ],
+        "questions": [
+          "Which classes give you a four-column grid from md upward and one column below?"
+        ]
+      },
+      {
+        "type": "prose",
+        "md": "In your notes, write the classes you would put on your catalogue list for one column on phones and three from md up. Explain each one in a few words, using utility class, grid, padding and breakpoint."
+      }
+    ],
+    "builder": [
+      {
+        "type": "lab",
+        "title": "Lay out your catalogue",
+        "intro": "Keep npm run dev running. Tailwind came with your project from create-next-app.",
+        "sections": [
+          {
+            "title": "Style the card and the grid",
+            "prose": null,
+            "steps": [
+              {
+                "instruction": "Replace components/ProductCard.tsx with this. Each utility class does one job: border, padding, rounded corners.",
+                "expect": "Each product now sits in a bordered box with padding.",
+                "file": "components/ProductCard.tsx",
+                "code": "type Props = { name: string; price: number };\n\nexport function ProductCard({ name, price }: Props) {\n  return (\n    <li className=\"rounded-lg border border-gray-200 p-4\">\n      <h2 className=\"font-semibold\">{name}</h2>\n      <p className=\"text-gray-600\">£{price}</p>\n    </li>\n  );\n}\n",
+                "lang": "tsx"
+              },
+              {
+                "instruction": "Replace app/products/page.tsx with this. The list is now a grid of two columns, three from the md breakpoint up.",
+                "expect": "At full laptop width, localhost:3000/products shows the cards in three columns.",
+                "file": "app/products/page.tsx",
+                "code": "import { ProductCard } from \"@/components/ProductCard\";\nimport { products } from \"@/lib/products\";\n\nexport default function ProductsPage() {\n  return (\n    <main className=\"p-6\">\n      <h1 className=\"mb-6 text-2xl font-semibold\">Products</h1>\n      <ul className=\"grid grid-cols-2 gap-4 md:grid-cols-3\">\n        {products.map((product) => (\n          <ProductCard key={product.id} name={product.name} price={product.price} />\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+                "lang": "tsx"
+              },
+              {
+                "instruction": "Make the browser window narrow, or open the device toolbar in developer tools (Cmd+Shift+M on macOS, Ctrl+Shift+M elsewhere) and pick a phone.",
+                "expect": "Below 768 pixels wide, the grid drops to two columns."
+              },
+              {
+                "instruction": "Change gap-4 to gap-8 and save.",
+                "expect": "The space between the cards doubles. Change it back."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tinkerer": [
+      {
+        "type": "sandbox",
+        "lang": "web",
+        "files": [
+          {
+            "name": "index.html",
+            "code": "<!doctype html>\n<html>\n<head><title>Tailwind grid</title></head>\n<body class=\"p-6 font-sans\">\n  <h1 class=\"mb-4 text-2xl font-semibold\">Products</h1>\n  <!-- Resize the preview to cross the md breakpoint (768px). -->\n  <ul class=\"grid grid-cols-1 gap-4 md:grid-cols-3\">\n    <li class=\"rounded-lg border p-4\">Canvas tote · £18</li>\n    <li class=\"rounded-lg border p-4\">Enamel mug · £12</li>\n    <li class=\"rounded-lg border p-4\">Notebook · £9</li>\n    <li class=\"rounded-lg border p-4\">Pen · £3</li>\n  </ul>\n</body>\n</html>\n"
+          }
+        ],
+        "goals": [
+          "Make the grid two columns on phones instead of one.",
+          "Add a breakpoint so very wide screens (lg) get four columns.",
+          "Give each card more padding, and find the utility class that rounds the corners more."
+        ],
+        "breakIt": [
+          "Swap the classes so the prefix is on the small layout: grid-cols-3 md:grid-cols-1. What happens on a phone?",
+          "Remove grid but keep grid-cols-3. Do the columns survive?"
+        ]
+      }
+    ],
+    "puzzler": [
+      {
+        "type": "challenge",
+        "prompt": "A list has class=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\". Tailwind's breakpoints start at sm 640px, md 768px and lg 1024px.\n\nHow many columns at 375px (a phone), 700px, 900px and 1400px? Work them all out first."
+      },
+      {
+        "type": "prose",
+        "md": "1, 2, 2 and 4. At 375px only the unprefixed utility class applies: grid-cols-1. From 640px, sm:grid-cols-2 switches on. At 900px nothing new has started (lg begins at 1024px), so it is still two. From 1024px up, lg:grid-cols-4 applies. Each breakpoint prefix means from here upward. gap-4 adds the same 1rem gap at every width, the same unit as padding p-4."
+      }
+    ],
+    "collaborator": [
+      {
+        "type": "discussion",
+        "question": "Your partner writes md:grid-cols-3 and expects it to apply only on tablets. How would you explain what a breakpoint prefix really does?",
+        "teachBack": "With a partner, take turns describing a layout (\"one column on phones, three on laptops, with padding\") while the other writes the utility classes for the grid. Swap and check each other."
+      }
+    ]
+  },
+  "sayItBack": "In your own words: what does md:grid-cols-3 do, and what happens below the md breakpoint?",
+  "check": [
+    {
+      "id": "tw-up",
+      "type": "mcq",
+      "outcomeId": "o-tailwind",
+      "difficulty": 2,
+      "misconception": "md: applies on medium screens only.",
+      "prompt": "A list has class=\"grid grid-cols-1 md:grid-cols-3\". How many columns on a screen much wider than the lg breakpoint?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "No grid at all"
+        }
+      ],
+      "answer": "b",
+      "explanation": "md: means from the md width upward, so it keeps applying on wider screens. Only below md does grid-cols-1 take over."
+    },
+    {
+      "id": "tw-match",
+      "type": "match",
+      "outcomeId": "o-tailwind",
+      "difficulty": 1,
+      "prompt": "Match each utility class to what it does.",
+      "left": [
+        "p-4",
+        "gap-4",
+        "grid-cols-2",
+        "rounded-lg"
+      ],
+      "right": [
+        "Adds padding on every side",
+        "Spaces the items in a grid",
+        "Makes two equal columns",
+        "Rounds the corners"
+      ],
+      "answer": [
+        [
+          "p-4",
+          "Adds padding on every side"
+        ],
+        [
+          "gap-4",
+          "Spaces the items in a grid"
+        ],
+        [
+          "grid-cols-2",
+          "Makes two equal columns"
+        ],
+        [
+          "rounded-lg",
+          "Rounds the corners"
+        ]
+      ],
+      "explanation": "Each utility class does one job; the name says which. p is padding, gap is space between grid items, grid-cols sets the columns."
+    },
+    {
+      "id": "tw-px",
+      "type": "fill",
+      "outcomeId": "o-tailwind",
+      "difficulty": 2,
+      "prompt": "p-4 adds 1rem of padding, which at the browser's default font size is ___ pixels.",
+      "accept": [
+        "16",
+        "16px",
+        "sixteen"
+      ],
+      "explanation": "1rem is the root font size, 16 pixels by default, so p-4 is 16 pixels of padding. Each step on Tailwind's spacing scale is a quarter of that: p-1 is 4 pixels."
+    },
+    {
+      "id": "tw-multi",
+      "type": "multi",
+      "outcomeId": "o-tailwind",
+      "difficulty": 3,
+      "prompt": "Which class lists give two columns on every phone and four from the lg breakpoint up? Choose all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "grid grid-cols-2 lg:grid-cols-4"
+        },
+        {
+          "id": "b",
+          "text": "grid lg:grid-cols-4 grid-cols-2"
+        },
+        {
+          "id": "c",
+          "text": "grid sm:grid-cols-2 lg:grid-cols-4"
+        },
+        {
+          "id": "d",
+          "text": "grid grid-cols-4 lg:grid-cols-2"
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": "The order of classes in the list does not matter, so a and b are the same. c has one column below sm, so small phones get one. d is the wrong way round: four on phones, two on large screens."
+    },
+    {
+      "id": "tw-grid",
+      "type": "mcq",
+      "outcomeId": "o-tailwind",
+      "difficulty": 1,
+      "prompt": "A list has class=\"grid-cols-3 gap-4\" and its items stack in one column. What is missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The grid class, which turns the list into a grid."
+        },
+        {
+          "id": "b",
+          "text": "A breakpoint prefix such as md:."
+        },
+        {
+          "id": "c",
+          "text": "Padding on each item."
+        }
+      ],
+      "answer": "a",
+      "explanation": "grid-cols-3 only sets the columns of something that is already a grid. Without the grid class there is no grid for it to shape."
+    }
+  ],
+  "useIt": "This is your first capstone milestone: a catalogue page whose product cards line up in a grid that fits every screen.",
+  "promptHooks": [
+    {
+      "pill": "differently",
+      "extra": "Explain breakpoints by describing how the layout changes as I drag a window from narrow to wide."
+    }
+  ],
+  "resourceWishes": [
+    "Watcher: a short video (under 6 minutes) on Tailwind grid classes and responsive prefixes."
+  ],
+  "widgetWishes": [
+    "A grid playground like flex-playground: change grid-cols and drag the width across breakpoints."
+  ],
+  "gaps": [
+    "Watcher: no video segment in the resource table covers Tailwind grids, so this rendition is narration only."
+  ]
+}

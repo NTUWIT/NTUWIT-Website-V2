@@ -64,7 +64,10 @@ export function signInView(input: {
   guestId: string | null;
   redirectTo: string;
 }): "guest" | "account" | "redirect" {
-  const toAdmin = input.redirectTo === "/admin" || input.redirectTo.startsWith("/admin/");
+  // Admin and Elevate are Clerk-only: a guest cookie never counts for either.
+  const toAdmin = ["/admin", "/elevate"].some(
+    (root) => input.redirectTo === root || input.redirectTo.startsWith(`${root}/`),
+  );
   if (input.mode === "invite") return "account";
   // Auth disabled: the Clerk session is consulted for admin only, the guest
   // cookie for everything else. A Clerk session never hides a guest's cookie.
