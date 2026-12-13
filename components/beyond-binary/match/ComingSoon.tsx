@@ -6,7 +6,7 @@ import { Scramble } from "@/components/beyond-binary/ui/Scramble";
 const titleCls =
   "text-center text-hero font-normal tracking-[-0.01em] max-md:text-[2.25rem] max-md:leading-[1.02] max-sm:text-[2rem]";
 
-const MATCH_LINES = ["We're hard at work", "bringing this to you.", "Arriving 10 December."];
+const MATCH_LINES = ["We're hard at work", "bringing this to you.", "Arriving 20 December."];
 
 export function ComingSoon({ lines = MATCH_LINES }: { lines?: string[] }) {
   return (

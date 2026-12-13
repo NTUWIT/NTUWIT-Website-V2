@@ -8,7 +8,7 @@ import { CircleButton } from "@/components/beyond-binary/ui/Button";
 import { Scramble } from "@/components/beyond-binary/ui/Scramble";
 
 const posters = ["fill-pink-glow", "fill-peach-glow", "fill-ember", "fill-pink-soft", "fill-dusk-glow"];
-const tiles = posters.map((fill, i) => ({ fill, name: shop.tiles[i % shop.tiles.length] }));
+const tiles = posters.map((fill, i) => ({ fill, name: shop.tiles[i % shop.tiles.length]! }));
 
 /** macOS-style floating window: the partner tools every participant gets. */
 export function ShopNotification() {
@@ -71,9 +71,15 @@ export function ShopNotification() {
               >
                 {[...tiles, ...tiles].map((t, i) => (
                   <div key={i} className={`fill-sm h-full w-[96px] shrink-0 rounded-[6px] ${t.fill} max-md:w-[26px]`}>
-                    <span className="absolute bottom-2 left-2 text-[11px] font-medium leading-none tracking-[-0.01em] text-white max-md:hidden">
-                      {t.name}
-                    </span>
+                    <span
+                      role="img"
+                      aria-label={t.name}
+                      className="absolute inset-x-3 inset-y-0 bg-white max-md:hidden"
+                      style={{
+                        WebkitMask: `url(/beyond-binary/partners/${t.name.toLowerCase()}.png) center / contain no-repeat`,
+                        mask: `url(/beyond-binary/partners/${t.name.toLowerCase()}.png) center / contain no-repeat`,
+                      }}
+                    />
                   </div>
                 ))}
               </motion.div>
