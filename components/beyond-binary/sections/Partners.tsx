@@ -5,13 +5,13 @@ import { InView } from "@/components/beyond-binary/ui/InView";
 import { Scramble } from "@/components/beyond-binary/ui/Scramble";
 import { cn } from "@/lib/beyond-binary/cn";
 
-type Logo = { name: string; logo: string; ratio: number; withName?: boolean };
+export type Logo = { name: string; logo: string; ratio: number; withName?: boolean };
 
 /**
  * A partner logo drawn in currentColor through a mask, so every brand sits in the
  * same ink. Sizes are balanced by area, so long wordmarks don't dwarf square marks.
  */
-function PartnerLogo({ l, area, className }: { l: Logo; area: number; className?: string }) {
+export function PartnerLogo({ l, area, className }: { l: Logo; area: number; className?: string }) {
   const h = Math.min(area * 0.6, Math.max(18, Math.sqrt((area * area) / 1.6 / l.ratio)));
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-2", className)} title={l.name}>

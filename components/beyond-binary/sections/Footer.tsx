@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap, useGSAP } from "@/lib/beyond-binary/gsap";
 import { email, footer, nav, socials, REGISTER_URL } from "@/lib/beyond-binary/data";
-import { useUI } from "@/components/beyond-binary/providers/UIProvider";
+import { navHref, useUI } from "@/components/beyond-binary/providers/UIProvider";
 import { ArrowUpRight } from "@/components/beyond-binary/ui/Button";
 import { FollowCursor } from "@/components/beyond-binary/ui/FollowCursor";
 import { Star } from "@/components/beyond-binary/ui/Logo";
@@ -52,7 +52,7 @@ function Thumb({ set, tints, delay }: { set: string[]; tints: string[]; delay: n
 }
 
 export function Footer() {
-  const { openModal, scrollTo } = useUI();
+  const { openModal, navigate } = useUI();
   const root = useRef<HTMLElement>(null);
   const top = useRef<HTMLDivElement>(null);
 
@@ -135,10 +135,10 @@ export function Footer() {
             {nav.map((n) => (
               <li key={n.label}>
                 <a
-                  href={n.href}
+                  href={navHref(n.href)}
                   onClick={(e) => {
                     e.preventDefault();
-                    scrollTo(n.href);
+                    navigate(n.href);
                   }}
                   className="group block py-[9px] text-p2 leading-[1.4] hover:opacity-70"
                 >

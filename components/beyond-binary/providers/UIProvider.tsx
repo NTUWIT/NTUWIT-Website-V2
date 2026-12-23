@@ -1,7 +1,9 @@
 "use client";
 
 import type Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { HOME_PATH } from "@/lib/beyond-binary/data";
 
 export type ModalKind = "reel" | "book" | "mail" | null;
 
@@ -15,7 +17,12 @@ type UI = {
   closeModal: () => void;
   lenisRef: React.MutableRefObject<Lenis | null>;
   scrollTo: (target: string | number) => void;
+  /** Follow a nav entry: scroll if its section is on this page, otherwise load the page it lives on. */
+  navigate: (href: string) => void;
 };
+
+/** The real address behind a nav entry, so links open correctly in a new tab too. */
+export const navHref = (href: string) => (href === "#top" ? HOME_PATH : href.startsWith("#") ? `${HOME_PATH}${href}` : href);
 
 const UIContext = createContext<UI | null>(null);
 
@@ -51,6 +58,17 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     else document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
+  const pathname = usePathname();
+  const navigate = useCallback(
+    (href: string) => {
+      setMenuOpen(false);
+      if (href.startsWith("#") && pathname === HOME_PATH) scrollTo(href);
+      else if (href === pathname) scrollTo(0);
+      else window.location.assign(navHref(href));
+    },
+    [pathname, scrollTo],
+  );
+
   const value = useMemo<UI>(
     () => ({
       introDone,
@@ -65,8 +83,9 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       closeModal: () => setModal(null),
       lenisRef,
       scrollTo,
+      navigate,
     }),
-    [introDone, menuOpen, modal, scrollTo],
+    [introDone, menuOpen, modal, scrollTo, navigate],
   );
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;

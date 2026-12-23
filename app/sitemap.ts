@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PAGE_URL, SITE_URL as BB_SITE } from "@/lib/beyond-binary/seo";
+import { PAGE_URL, SITE_URL as BB_SITE, SUBPAGES } from "@/lib/beyond-binary/seo";
 
 /**
  * Generated rather than hand-maintained: the old static public/sitemap.xml had
@@ -53,5 +53,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       },
     ],
   });
+  pages.splice(
+    2,
+    0,
+    ...Object.values(SUBPAGES).map((p) => ({
+      url: `${BB_SITE}${p.path}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
+  );
   return pages;
 }

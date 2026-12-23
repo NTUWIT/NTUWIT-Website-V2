@@ -52,6 +52,8 @@ export function SmoothScroll() {
       l.start();
       document.documentElement.classList.remove("is-loading");
       ScrollTrigger.refresh();
+      const { hash } = window.location;
+      if (hash.length > 1 && document.getElementById(hash.slice(1))) l.scrollTo(hash, { immediate: true, force: true });
     } else {
       l.stop();
       document.documentElement.classList.add("is-loading");

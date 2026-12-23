@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { nav, socials } from "@/lib/beyond-binary/data";
-import { useUI } from "@/components/beyond-binary/providers/UIProvider";
+import { navHref, useUI } from "@/components/beyond-binary/providers/UIProvider";
 import { Logo, Star } from "@/components/beyond-binary/ui/Logo";
 import { Roll } from "@/components/beyond-binary/ui/Roll";
 import { ArrowRight, ArrowUpRight, HoverArrow } from "@/components/beyond-binary/ui/Button";
@@ -40,7 +40,7 @@ function backdropTone(x: number, y: number, ignore: Element): Tone {
 }
 
 export function Header() {
-  const { introDone, menuOpen, setMenuOpen, openModal, scrollTo } = useUI();
+  const { introDone, menuOpen, setMenuOpen, openModal, navigate: go } = useUI();
   const [tone, setTone] = useState<Tone>("pink");
   const logoRef = useRef<HTMLAnchorElement>(null);
   const dark = tone !== "light";
@@ -91,11 +91,6 @@ export function Header() {
     return () => window.removeEventListener("pointerdown", onDown);
   }, [menuOpen, setMenuOpen]);
 
-  const go = (href: string) => {
-    setMenuOpen(false);
-    scrollTo(href);
-  };
-
   return (
     <motion.header
       initial={false}
@@ -105,7 +100,7 @@ export function Header() {
     >
       <a
         ref={logoRef}
-        href="#top"
+        href={navHref("#top")}
         onClick={(e) => {
           e.preventDefault();
           go("#top");
@@ -181,7 +176,7 @@ export function Header() {
                       transition={{ delay: 0.08 + i * 0.05, duration: 0.6, ease }}
                     >
                       <a
-                        href={n.href}
+                        href={navHref(n.href)}
                         onClick={(e) => {
                           e.preventDefault();
                           go(n.href);

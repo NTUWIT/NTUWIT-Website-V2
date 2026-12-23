@@ -1,4 +1,5 @@
-import { EVENT_START, email, faq, partners, socials, summary } from "@/lib/beyond-binary/data";
+import type { Metadata } from "next";
+import { AWARDS_PATH, EVENT_START, TIMELINE_PATH, email, faq, partners, socials, summary } from "@/lib/beyond-binary/data";
 
 /**
  * Everything search engines and AI answer engines read about Beyond Binary 2027:
@@ -53,7 +54,6 @@ const SPONSOR_URLS: Record<string, string> = {
   IMDA: "https://www.imda.gov.sg",
   Lovable: "https://lovable.dev",
   Notion: "https://www.notion.com",
-  Susquehanna: "https://www.sig.com",
   ElevenLabs: "https://elevenlabs.io",
   n8n: "https://n8n.io",
   Mobbin: "https://mobbin.com",
@@ -191,3 +191,75 @@ export function jsonLd() {
 
 /** JSON for a <script type="application/ld+json">, with "<" escaped so it can't close the tag. */
 export const jsonLdString = () => JSON.stringify(jsonLd()).replace(/</g, "\\u003c");
+
+/* ------------------------------ Timeline and awards ------------------------------ */
+
+export const SUBPAGES = {
+  timeline: {
+    path: TIMELINE_PATH,
+    name: "Timeline",
+    title: "Timeline: Beyond Binary 2027, 9 to 13 February",
+    description:
+      "The Beyond Binary 2027 timeline, day by day: the Opening Ceremony, workshops with Momen, Marvell, Google and Microsoft, the Round 1 deadline, the finals and the prize presentation at NTU Singapore.",
+  },
+  awards: {
+    path: AWARDS_PATH,
+    name: "Awards",
+    title: "Awards: SGD 18,000 in Prizes at Beyond Binary 2027",
+    description:
+      "SGD 18,000 in cash at Beyond Binary 2027. Each of the four problem statements awards SGD 3,000 to the champion and SGD 1,500 to the runner-up, with special awards from ElevenLabs, Mobbin and Momen.",
+  },
+} as const;
+
+export type Subpage = keyof typeof SUBPAGES;
+
+export function subpageMetadata(key: Subpage): Metadata {
+  const p = SUBPAGES[key];
+  return {
+    title: { absolute: p.title },
+    description: p.description,
+    alternates: { canonical: p.path },
+    openGraph: {
+      type: "website",
+      url: p.path,
+      siteName: "NTU Women in Tech",
+      locale: "en_SG",
+      title: p.title,
+      description: p.description,
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: OG_ALT, type: "image/jpeg" }],
+    },
+    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [{ url: OG_IMAGE, alt: OG_ALT }] },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  };
+}
+
+/** WebPage + breadcrumbs for a subpage, pointing back at the main page's Event by @id. */
+export function subpageJsonLd(key: Subpage) {
+  const p = SUBPAGES[key];
+  const url = `${SITE_URL}${p.path}`;
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: p.title,
+        description: p.description,
+        inLanguage: "en-SG",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": EVENT_ID },
+        breadcrumb: { "@id": `${url}#breadcrumbs` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumbs`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "NTU Women in Tech", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Beyond Binary 2027", item: PAGE_URL },
+          { "@type": "ListItem", position: 3, name: p.name, item: url },
+        ],
+      },
+    ],
+  }).replace(/</g, "\\u003c");
+}

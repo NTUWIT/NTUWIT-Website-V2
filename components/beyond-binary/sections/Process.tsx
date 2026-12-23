@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { approach, TEAMMATE_URL } from "@/lib/beyond-binary/data";
+import { approach, TEAMMATE_URL, TIMELINE_PATH } from "@/lib/beyond-binary/data";
 import { Button } from "@/components/beyond-binary/ui/Button";
 import { InView, useInView } from "@/components/beyond-binary/ui/InView";
 import { Scramble } from "@/components/beyond-binary/ui/Scramble";
@@ -208,6 +208,9 @@ export function Process() {
               <p className="u-anim -d1 mt-10 max-w-[400px] text-p3 text-muted max-md:mt-6 max-md:text-p3-m max-md:leading-[1.25]">
                 {approach.intro}
               </p>
+              <div className="u-anim -d2 mt-8 max-md:mt-6">
+                <Button label="See the timeline" variant="dark" href={TIMELINE_PATH} />
+              </div>
             </InView>
           </div>
         </div>

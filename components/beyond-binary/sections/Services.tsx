@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/beyond-binary/gsap";
-import { services, REGISTER_URL } from "@/lib/beyond-binary/data";
+import { AWARDS_PATH, services, REGISTER_URL } from "@/lib/beyond-binary/data";
 import { Button } from "@/components/beyond-binary/ui/Button";
 import { InView } from "@/components/beyond-binary/ui/InView";
 import { MediaSlot } from "@/components/beyond-binary/ui/MediaSlot";
@@ -92,8 +92,9 @@ export function Services() {
                       <span className={cn("font-normal", s.dark ? "text-white" : "text-ink")}>{s.lead}</span>
                       {s.text}
                     </p>
-                    <div className="u-anim -d2 mt-8 max-md:mt-6">
+                    <div className="u-anim -d2 mt-8 flex flex-wrap gap-[3px] max-md:mt-6">
                       <Button label={s.cta} variant="dark" href={REGISTER_URL} />
+                      {i === 0 && <Button label="See the awards" variant="pink" href={AWARDS_PATH} />}
                     </div>
                   </div>
                 </div>

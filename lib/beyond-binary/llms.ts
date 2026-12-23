@@ -1,5 +1,5 @@
-import { contact, email, faq, partners, projects, services, socials, summary, testimonials, ways, REGISTER_URL, TEAMMATE_URL } from "@/lib/beyond-binary/data";
-import { DESCRIPTION, PAGE_URL, SITE_URL } from "@/lib/beyond-binary/seo";
+import { awards, contact, email, faq, partners, projects, services, socials, summary, testimonials, timeline, ways, REGISTER_URL, TEAMMATE_URL } from "@/lib/beyond-binary/data";
+import { DESCRIPTION, PAGE_URL, SITE_URL, SUBPAGES } from "@/lib/beyond-binary/seo";
 
 const clean = (s: string) => s.replace(/’/g, "'").trim();
 
@@ -16,7 +16,7 @@ export function beyondBinaryMarkdown() {
 - Tracks: Hackathon (design and demo a working prototype) and Ideathon (research and pitch an idea, no code needed), two problem statements each
 - Prizes: SGD 18,000 in cash. Each of the four problem statements has a champion (SGD 3,000) and a runner-up (SGD 1,500), plus special awards from partners
 - Who can join: university students of every gender and degree; teams of three to five with at least one woman
-- Registration: opens late December 2026, closes late January 2027 (${REGISTER_URL})
+- Registration: open now, closes late January 2027 (${REGISTER_URL})
 - Teammate matching for solo sign-ups: ${TEAMMATE_URL}
 - Official page: ${PAGE_URL}
 
@@ -36,10 +36,27 @@ ${services.items.map((s) => `### ${s.title.join(" ")}\n\n${clean(s.lead)}${clean
 
 ## The week
 
-- 9 February 2027: Opening Ceremony, problem statements revealed
-- 10 to 11 February 2027: industry workshops and Round 1 submissions
-- 12 February 2027: finalists announced
-- 13 February 2027: finals, judging and prize presentation
+${timeline.days
+  .map(
+    (d) =>
+      `### ${d.weekday} ${d.date} February 2027\n\n${d.sessions
+        .map((s) => `- ${s.title} (${s.track}; ${[s.when, s.where].filter(Boolean).join(", ")}): ${s.text}`)
+        .join("\n")}`,
+  )
+  .join("\n\n")}
+
+${timeline.note}
+
+Full timeline: ${SITE_URL}${SUBPAGES.timeline.path}
+
+## Awards
+
+- Champion of each problem statement: SGD ${awards.champion.amount}
+- Runner-up of each problem statement: SGD ${awards.runnerUp.amount}
+${awards.tracks.map((t) => `- ${t.title} total: SGD ${t.amount} across two problem statements`).join("\n")}
+${Object.values(awards.special).map((s) => `- ${s.title}: ${s.reward} ${s.text}`).join("\n")}
+
+All awards: ${SITE_URL}${SUBPAGES.awards.path}
 
 ## Beyond Binary 2026 in brief
 
@@ -76,6 +93,8 @@ export function llmsTxt() {
 ## Beyond Binary 2027
 
 - [Beyond Binary 2027](${PAGE_URL}): ${DESCRIPTION}
+- [Timeline](${SITE_URL}${SUBPAGES.timeline.path}): ${SUBPAGES.timeline.description}
+- [Awards](${SITE_URL}${SUBPAGES.awards.path}): ${SUBPAGES.awards.description}
 - [Beyond Binary 2027 in Markdown](${SITE_URL}/beyond-binary.md): the full event page as plain text, including dates, tracks, prizes, partners and FAQs
 
 ## Club

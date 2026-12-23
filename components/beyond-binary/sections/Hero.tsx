@@ -123,6 +123,7 @@ export function Hero() {
         .set(overlay.current, { autoAlpha: 0 })
         .set(sec, { clearProps: "zIndex,transform,transformOrigin" })
         .call(() => setOverlayGone(true))
+        .addLabel("settled", "+=0.01")
         // the opening line rests, then fades out and the event name fades in
         .to(linesRef.current, { autoAlpha: 0, y: -14, filter: "blur(8px)", duration: 0.9, ease: "power2.in" }, "+=3.2")
         .fromTo(
@@ -131,6 +132,8 @@ export function Hero() {
           { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1.2, ease: "power3.out" },
           "-=0.2",
         );
+      // Arriving at a section from another page (/beyond-binary#partners): no need to sit through the intro.
+      if (window.location.hash.length > 1) tl.seek("settled", false);
 
       // Scroll: headline drifts up faster than the frame
       gsap.to(titleRef.current, {
