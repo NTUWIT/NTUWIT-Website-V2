@@ -1,10 +1,12 @@
+import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 
+import { AlertButton } from "@/components/admin/matching/Controls";
 import { When } from "@/components/admin/matching/When";
 import { Mark, Panel } from "@/components/ide/primitives";
 import { REPORT_REASONS } from "@/lib/beyond-binary/match/schema";
 import { isDatabaseSet } from "@/lib/match";
-import { listReports } from "@/lib/match-reports";
+import { listReports, type Report } from "@/lib/match-reports";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +15,18 @@ const DAY = 24 * 60 * 60_000;
 const isLate = (at: string) => Date.now() - Date.parse(at) > DAY;
 
 export default async function ReportsPage() {
+  await adminOnly();
   if (!isDatabaseSet()) return null;
   const reports = await listReports();
-  if (!reports.length) return <Panel className="px-5 py-12 text-center text-sm text-ide-ink-3">No reports.</Panel>;
+  return (
+    <div className="flex flex-col gap-4">
+      <AlertButton />
+      {reports.length ? <List reports={reports} /> : <Panel className="px-5 py-12 text-center text-sm text-ide-ink-3">No reports.</Panel>}
+    </div>
+  );
+}
+
+function List({ reports }: { reports: Report[] }) {
   return (
     <Panel>
       <ul className="divide-y divide-ide-hairline">

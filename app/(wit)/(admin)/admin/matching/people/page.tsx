@@ -1,10 +1,11 @@
+import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 
 import { BlockControl } from "@/components/admin/matching/Controls";
 import { Pager } from "@/components/admin/matching/Pager";
 import { Mark, Panel } from "@/components/ide/primitives";
 import { isDatabaseSet } from "@/lib/match";
-import { listMembers } from "@/lib/match-reports";
+import { listMembers, pageNumber } from "@/lib/match-reports";
 import { describeParticipants } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +13,11 @@ export const dynamic = "force-dynamic";
 const SIZE = 40;
 
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+  await adminOnly();
   if (!isDatabaseSet()) return null;
   const params = await searchParams;
-  const q = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
-  const page = Math.max(0, Number(params.page) || 0);
+  const q = typeof params.q === "string" ? params.q.replaceAll("\0", "").trim().slice(0, 80) : "";
+  const page = pageNumber(params.page, 10000);
   const { members, total } = await listMembers(q, page, SIZE);
   const accounts = await describeParticipants(members.map((m) => m.userId));
 
@@ -35,7 +37,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 {m.reports > 0 && <span className="whitespace-nowrap"><Mark tone="warn">{m.reports} {m.reports === 1 ? "report" : "reports"}</Mark></span>}
-                {m.banned ? <Mark tone="fail">Blocked</Mark> : <Mark tone={m.listed ? "pass" : "quiet"}>{m.listed ? "Visible" : "Hidden"}</Mark>}
+                {m.banned ? <Mark tone="fail">Blocked</Mark> : m.gone ? <Mark tone="quiet">Deleted</Mark> : <Mark tone={m.listed ? "pass" : "quiet"}>{m.listed ? "Visible" : "Hidden"}</Mark>}
                 <Link href={`/admin/matching/chats?member=${encodeURIComponent(m.userId)}`} className="rounded-control px-3 py-2 text-ide-ink-3 transition hover:bg-ide-panel-2 hover:text-ide-ink">Chats</Link>
                 <BlockControl userId={m.userId} banned={m.banned} />
               </div>

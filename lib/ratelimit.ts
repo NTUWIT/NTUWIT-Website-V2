@@ -57,11 +57,30 @@ function limiterFor(name: LimitName): Ratelimit {
 }
 
 /**
+ * Matching must never run without a limit, because there it is people who get flooded, not a judge. If Upstash
+ * cannot be reached, each server counts for itself.
+ */
+const STRICT = new Set<LimitName>(["match", "profile", "chat", "message", "report"]);
+const counts = new Map<string, { n: number; until: number }>();
+function countHere(name: LimitName, userId: string): boolean {
+  const { limit, window } = LIMITS[name];
+  const now = Date.now();
+  if (counts.size > 5000) for (const [k, c] of counts) if (c.until <= now) counts.delete(k);
+  const key = `${name}:${userId}`;
+  const c = counts.get(key);
+  if (!c || c.until <= now) {
+    counts.set(key, { n: 1, until: now + parseInt(window) * 60_000 });
+    return true;
+  }
+  return ++c.n <= limit;
+}
+
+/**
  * Upstash's free tier has no SLA, and an unguarded `limit()` call throws
  * straight past the route's error mapping into Next's default error response.
  * A participant would see an untyped 500 instead of the app's error contract.
  *
- * Fails open on purpose: during an event the limiter protects the judge from
+ * Fails open on purpose for the IDE (matching counts for itself instead, see above): during an event the limiter protects the judge from
  * accidental hammering, not from an attacker, so a brief Upstash outage should
  * not stop anybody submitting.
  */
@@ -70,6 +89,6 @@ export async function withinLimit(name: LimitName, userId: string): Promise<bool
     const { success } = await limiterFor(name).limit(userId);
     return success;
   } catch {
-    return true;
+    return STRICT.has(name) ? countHere(name, userId) : true;
   }
 }

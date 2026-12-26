@@ -15,15 +15,17 @@ import {
   type PublicProfile,
 } from "@/lib/beyond-binary/match/schema";
 import {
+  admit,
   browse,
   deleteProfile,
+  emailKey,
   exportProfile,
   findPeople as find,
   getPerson,
   getProfile,
-  isBanned,
   isChatOn,
   isMatchOpen,
+  isShut,
   saveProfile as save,
   setPhoto,
   streamServer,
@@ -46,7 +48,7 @@ async function me(limit: LimitName): Promise<string | Fail> {
   if (!isMatchOpen()) return { error: "signed_out" };
   const { userId } = await auth();
   if (!userId) return { error: "signed_out" };
-  const [banned, within] = await Promise.all([isBanned(userId), withinLimit(limit, userId)]);
+  const [banned, within] = await Promise.all([isShut(userId), withinLimit(limit, userId)]);
   // Someone the organisers have blocked is treated as signed out by every action here.
   if (banned) return { error: "signed_out" };
   return within ? userId : { error: "rate_limited" };
@@ -71,7 +73,13 @@ export async function saveProfile(raw: unknown): Promise<{ ok: true } | Fail> {
   const input = saveInput.safeParse(raw);
   if (!input.success) return { error: input.error.issues.some((i) => i.message === "personal") ? "personal" : "invalid" };
   try {
-    await save(userId, await photo(), input.data.profile);
+    const user = await currentUser();
+    const address = user?.primaryEmailAddress;
+    // Nobody appears here without an inbox they have proved is theirs.
+    if (!address || address.verification?.status !== "verified") return { error: "unverified" };
+    const key = emailKey(address.emailAddress);
+    if (!(await admit(userId, key))) return { error: "signed_out" };
+    await save(userId, user.hasImage ? user.imageUrl : null, input.data.profile, key);
     return { ok: true };
   } catch (e) {
     return oops(e);
@@ -168,7 +176,7 @@ export async function signOutDevice(id: unknown): Promise<{ ok: true } | Fail> {
   }
 }
 
-/** Right to erasure: the profile, the messages and the sign-in account. Immediate and permanent. */
+/** Right to erasure: the profile and the sign-in account go at once. See deleteProfile for what stays until the event is over. */
 export async function deleteAccount(): Promise<{ ok: true } | Fail> {
   const userId = await me("profile");
   if (typeof userId !== "string") return userId;
@@ -193,7 +201,7 @@ export async function reportPerson(raw: unknown): Promise<{ id: string } | Fail>
     const res = await fileReport(userId, input.data);
     if ("error" in res) return res;
     if (input.data.block) await setBlock(userId, input.data.id, true);
-    after(() => notifyOrganisers(res.id, input.data.reason).catch((e) => void oops(e)));
+    after(() => notifyOrganisers(res.id, input.data.reason).then(() => {}).catch((e) => void oops(e)));
     return res;
   } catch (e) {
     return oops(e);

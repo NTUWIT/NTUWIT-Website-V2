@@ -464,12 +464,14 @@
       transform: translateY(-2px);
     }
   }
+  /* Turns about the point where the three arms meet, which sits two thirds of the way down the shape. */
   .star-think {
+    transform-origin: 50% 66.667%;
     animation: bb-star 2.4s var(--ease-in-out) infinite;
   }
   @keyframes bb-star {
     to {
-      transform: translateY(-1px) rotate(120deg);
+      transform: rotate(120deg);
     }
   }
 

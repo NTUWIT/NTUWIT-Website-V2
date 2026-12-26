@@ -1,3 +1,4 @@
+import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 
 import { ProblemWizard } from "@/components/admin/ProblemWizard";
@@ -7,6 +8,7 @@ import { listSets } from "@/lib/db/queries";
 export const dynamic = "force-dynamic";
 
 export default async function NewProblemPage() {
+  await adminOnly();
   const sets = await listSets();
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">

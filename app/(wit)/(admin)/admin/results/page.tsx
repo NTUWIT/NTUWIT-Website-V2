@@ -1,3 +1,4 @@
+import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 
 import { ResultsView, type ResultsData } from "@/components/admin/ResultsView";
@@ -31,6 +32,7 @@ export default async function ResultsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await adminOnly();
   const params = await searchParams;
   // Before migration 0006 the sessions table does not exist yet.
   const sessions = await listSessions().catch(() => null);

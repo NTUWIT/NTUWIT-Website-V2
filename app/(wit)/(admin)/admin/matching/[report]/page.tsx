@@ -1,10 +1,8 @@
-import { notFound } from "next/navigation";
-
-import { BlockControl, CloseControl, ReceiptButton } from "@/components/admin/matching/Controls";
+import { BlockControl, AlertButton, CloseControl, ReceiptButton } from "@/components/admin/matching/Controls";
 import { Transcript } from "@/components/admin/matching/Transcript";
 import { When } from "@/components/admin/matching/When";
 import { Mark, Panel } from "@/components/ide/primitives";
-import { requireAdmin } from "@/lib/auth";
+import { adminOnly } from "@/lib/auth";
 import { tagOf } from "@/lib/beyond-binary/match/catalog";
 import { REPORT_REASONS } from "@/lib/beyond-binary/match/schema";
 import { isDatabaseSet } from "@/lib/match";
@@ -29,16 +27,17 @@ function receiptText(r: Receipt, email: (id: string) => string) {
 }
 
 export default async function ReportPage({ params }: { params: Promise<{ report: string }> }) {
+  const admin = await adminOnly();
   if (!isDatabaseSet()) return null;
   const { report: id } = await params;
-  const admin = await requireAdmin();
   const r = await getReport(id);
-  if (!r) notFound();
+  // Not a 404, which would look like the admin check had failed.
+  if (!r) return <Panel className="px-5 py-12 text-center text-sm text-ide-ink-3">There is no report {id.slice(0, 20)} on this site.</Panel>;
   await record(admin, "Opened report", r.id);
   const [accounts, standings] = await Promise.all([describeParticipants([r.reporterId, r.targetId]), standing([r.targetId])]);
   const email = (x: string) => accounts.get(x)?.account ?? "";
   const s = standings.get(r.targetId);
-  const target = s?.profile ? s : undefined;
+  const target = s;
   const p = r.profile;
 
   return (
@@ -57,11 +56,13 @@ export default async function ReportPage({ params }: { params: Promise<{ report:
           <dt className="text-ide-ink-3">Reported by</dt><dd className="break-words">{r.reporterName} {email(r.reporterId) && <span className="text-ide-ink-3">{email(r.reporterId)}</span>}</dd>
           <dt className="text-ide-ink-3">Filed</dt><dd><When at={r.createdAt} /></dd>
           {r.outcome && <><dt className="text-ide-ink-3">Outcome</dt><dd>{r.outcome}</dd></>}
+          <dt className="text-ide-ink-3">Telegram</dt><dd className={r.alert === "sent" ? undefined : "text-ide-fail"}>{r.alert === "sent" ? "Alert sent" : (r.alert ?? "Alert not sent")}</dd>
           {target?.banned && <><dt className="text-ide-ink-3">Account</dt><dd className="text-ide-fail">Blocked: {target.banned}</dd></>}
         </dl>
         <div className="mt-6 flex flex-wrap items-start gap-2">
           {!r.closedAt && <CloseControl reportId={r.id} />}
           {target && <BlockControl userId={r.targetId} banned={target.banned} />}
+          {!r.closedAt && r.alert !== "sent" && <AlertButton reportId={r.id} />}
           <ReceiptButton name={`report-${r.id}`} text={receiptText(r, email)} />
         </div>
       </Panel>

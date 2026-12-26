@@ -5,7 +5,7 @@ import { isBlock, LIMITS, sameWord, toWord, WORD_MAX, type Kind } from "./catalo
 /** Shapes and rules shared by the page and the server. Safe to import from either side. */
 
 /** Change this when the privacy notice changes in a way people need to agree to again. */
-export const CONSENT_VERSION = "2026-12-26.2";
+export const CONSENT_VERSION = "2026-12-26.3";
 /** Matching closes 30 days after the Closing Ceremony, and every profile is deleted. */
 export const MATCH_CLOSES_AT = "2027-03-15T00:00:00+08:00";
 export const MATCH_CLOSES_LABEL = "15 March 2027";
@@ -135,10 +135,10 @@ export type Match = {
   reasons: string[];
 };
 export type FindResult = { reply: string; matches: Match[]; more: boolean };
-export type ChatPerson = { userId: string; name: string; imageUrl: string | null; channelId: string };
+export type ChatPerson = { userId: string; name: string; imageUrl: string | null; channelId: string; /** Why nobody can write here any more. */ closed: "you" | "them" | "gone" | null };
 
 export type Fail = {
-  error: "signed_out" | "invalid" | "personal" | "rate_limited" | "not_found" | "no_profile" | "no_messages_left" | "chat_off" | "admin_account" | "unavailable";
+  error: "signed_out" | "invalid" | "personal" | "rate_limited" | "not_found" | "no_profile" | "no_messages_left" | "chat_off" | "admin_account" | "unverified" | "unavailable";
 };
 
 /** Short enough to take in at a glance. What can be shown instead of said is shown. */
@@ -152,5 +152,6 @@ export const ERRORS: Record<Fail["error"], string> = {
   no_messages_left: "That was your last message today.",
   chat_off: "Messages open soon.",
   admin_account: "Admin accounts are removed in Clerk.",
+  unverified: "Please verify your email first.",
   unavailable: "That did not work. Please try again.",
 };

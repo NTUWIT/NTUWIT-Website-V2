@@ -1,3 +1,4 @@
+import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -8,6 +9,7 @@ import { getActiveSelection, getSet, listAllProblems, listSets } from "@/lib/db/
 export const dynamic = "force-dynamic";
 
 export default async function EditSetPage({ params }: { params: Promise<{ id: string }> }) {
+  await adminOnly();
   const { id } = await params;
   const [set, problems, sets, active] = await Promise.all([
     getSet(id),

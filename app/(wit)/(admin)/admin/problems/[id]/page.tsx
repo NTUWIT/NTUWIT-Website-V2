@@ -1,3 +1,4 @@
+import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -12,6 +13,7 @@ export default async function EditProblemPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await adminOnly();
   const { id } = await params;
   const found = await getProblemForEdit(id);
   if (!found) notFound();

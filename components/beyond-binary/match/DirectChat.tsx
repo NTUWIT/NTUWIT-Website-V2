@@ -13,7 +13,7 @@ import { ReportForm } from "./ReportForm";
 
 const TYPE = "bb-direct"; // CHANNEL_TYPE in lib/match-chat.ts
 
-type Someone = Omit<ChatPerson, "channelId">;
+type Someone = Omit<ChatPerson, "channelId" | "closed">;
 type Props = {
   /** Open straight into a conversation with this person. */
   target: Someone | null;
@@ -65,7 +65,10 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
       setSession(s);
       c = new StreamChat(s.apiKey);
       const watch = async () => {
-        const list = await c!.queryChannels({ type: TYPE, members: { $in: [s.userId] } }, { last_message_at: -1 }, { limit: 30, message_limit: 50 });
+        const list: Channel[] = [];
+        // Stream hands over 30 conversations at a time.
+        for (let page = 0; page < 10 && list.length === page * 30; page++)
+          list.push(...(await c!.queryChannels({ type: TYPE, members: { $in: [s.userId] } }, { last_message_at: -1 }, { limit: 30, offset: page * 30, message_limit: 50 })));
         if (!cancelled) setChannels(list);
       };
       c.on((e) => {
@@ -98,12 +101,22 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
   const messages = active?.state.messages ?? [];
   const sentByMe = messages.filter((m) => m.user?.id === me).length;
   const last = messages.at(-1)?.id;
+  /** Why this conversation cannot go on, if it cannot. It stays readable either way. */
+  const closed = withWhom && (session?.people.find((p) => p.userId === withWhom.userId) ?? session?.blocked.find((p) => p.userId === withWhom.userId))?.closed;
+  const blockedOnly = session?.blocked.filter((p) => !session.people.some((x) => x.userId === p.userId)) ?? [];
   const left = session?.left ?? 0;
   const over = text.length > MESSAGE_MAX;
 
   useEffect(() => {
     if (active && active.countUnread() > 0) active.markRead()?.catch(() => {});
   }, [active, last]);
+
+  const refresh = async () => {
+    const s = await chatSession().catch(() => null);
+    if (!s || "error" in s) return null;
+    setSession(s);
+    return s;
+  };
 
   const send = async () => {
     const t = text.trim();
@@ -118,9 +131,13 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
       setPending(null);
       setText(t);
       if (res.error === "no_messages_left") setSession({ ...session, left: 0 });
-      return setError(res.error === "not_found" ? `${withWhom.name} is not taking messages.` : ERRORS[res.error]);
+      if (res.error !== "not_found") return setError(ERRORS[res.error]);
+      // Blocked or gone since this opened. Find out which, so the conversation can say so.
+      const now = await refresh();
+      if (![...(now?.people ?? []), ...(now?.blocked ?? [])].some((p) => p.userId === withWhom.userId && p.closed)) setError(`${withWhom.name} is not taking messages.`);
+      return;
     }
-    const person = { ...withWhom, channelId: res.channelId };
+    const person = { ...withWhom, channelId: res.channelId, closed: null };
     setSession((s) => s && { ...s, left: res.left, people: s.people.some((p) => p.userId === person.userId) ? s.people : [person, ...s.people] });
     if (!active) {
       const ch = client.channel(TYPE, res.channelId);
@@ -131,25 +148,19 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
     }
   };
 
-  const refresh = async () => {
-    const s = await chatSession().catch(() => null);
-    if (s && !("error" in s)) setSession(s);
-  };
-
-  /** Someone who also blocked the person has nothing left to look at here. */
-  const reported = (blocked: boolean) => {
-    setAsking("");
-    if (!blocked) return;
-    setWith(null);
-    void refresh();
-  };
+  // A block has no message of its own, so an open conversation asks now and then whether it still stands.
+  const talkingTo = withWhom?.userId;
+  useEffect(() => {
+    if (!talkingTo) return;
+    const t = setInterval(() => document.visibilityState === "visible" && void refresh(), 30_000);
+    return () => clearInterval(t);
+  }, [talkingTo]);
 
   const setBlocked = async (p: Someone, on: boolean) => {
     const res = await blockPerson(p.userId, on).catch(() => ({ error: "unavailable" as const }));
     if ("error" in res) return setError(ERRORS[res.error]);
-    setAsking("");
-    setWith(null);
     await refresh();
+    setAsking("");
   };
 
   return (
@@ -191,7 +202,10 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
                     <Portrait name={p.name} src={p.imageUrl} seed={p.userId} small className="h-[52px] w-[52px] shrink-0 rounded-btn text-[1.6rem]" />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className="truncate text-p4">{p.name}</span>
+                        <span className="flex min-w-0 items-center gap-2 text-p4">
+                          <span className="truncate">{p.name}</span>
+                          {p.closed && <Icon name="block" className="h-4 w-4 shrink-0 text-muted" />}
+                        </span>
                         <span className="shrink-0 text-[13px] text-muted">{when(m?.created_at)}</span>
                       </span>
                       <span className={cn("mt-[2px] block truncate text-[14px]", fresh ? "text-ink" : "text-muted")}>
@@ -206,11 +220,11 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
             })}
           </ul>
           {inbox.length === 0 && <p className="px-2 text-p4 leading-[1.45] text-muted">No messages yet.</p>}
-          {session!.blocked.length > 0 && (
+          {blockedOnly.length > 0 && (
             <div className="mt-6 border-t border-ink/10 px-2 pt-4 text-[14px] text-muted">
               <h3 className="font-normal">People you have blocked</h3>
               <ul className="mt-2">
-                {session!.blocked.map((p) => (
+                {blockedOnly.map((p) => (
                   <li key={p.userId} className="flex items-center justify-between py-1">
                     {p.name}
                     <button type="button" onClick={() => setBlocked(p, false)} className="py-1 underline underline-offset-2 hover:text-ink">Unblock</button>
@@ -244,15 +258,30 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
 
           {asking === "report" ? (
             <div className="m-3 max-h-[70%] shrink-0 overflow-y-auto max-md:m-[6px]">
-              <ReportForm person={withWhom} onCancel={() => setAsking("")} onDone={reported} />
+              <ReportForm person={withWhom} onCancel={() => setAsking("")} onDone={() => void refresh().then(() => setAsking(""))} />
             </div>
           ) : asking === "block" ? (
             <div role="alert" className="m-3 rounded-box bg-white p-4 text-[14px]">
-              <p className="leading-[1.45]">You will not see each other again. They are not told.</p>
+              <p className="leading-[1.45]">Neither of you can write here any more. {withWhom.name} will see that you blocked them.</p>
               <div className="mt-4 flex gap-[3px]">
                 <button type="button" onClick={() => setBlocked(withWhom, true)} className="rounded-btn bg-pink-deep px-4 py-3 leading-none text-white hover:bg-night">Block</button>
                 <button type="button" onClick={() => setAsking("")} className="rounded-btn bg-tag px-4 py-3 leading-none hover:bg-mist">Go back</button>
               </div>
+            </div>
+          ) : closed ? (
+            <div className="m-3 shrink-0 max-md:m-[6px]">
+              <div role="status" className="flex min-h-[64px] items-center gap-3 rounded-box bg-white py-[6px] pl-5 pr-[6px] text-p4">
+                <Icon name="block" className="h-5 w-5 shrink-0 text-muted" />
+                <span className="min-w-0 flex-1 leading-[1.3]">
+                  {closed === "you" ? `You blocked ${withWhom.name}` : closed === "them" ? `${withWhom.name} has blocked you` : "This account is no longer available"}
+                </span>
+                {closed === "you" && (
+                  <button type="button" onClick={() => setBlocked(withWhom, false)} className="h-[46px] shrink-0 rounded-btn bg-tag px-5 text-[15px] transition-colors duration-300 hover:bg-night hover:text-white">Unblock</button>
+                )}
+              </div>
+              <p className="flex pt-1 text-[14px] text-muted">
+                <button type="button" onClick={() => setAsking("report")} className="flex h-10 items-center gap-2 rounded-btn px-3 transition-colors duration-300 hover:bg-tag hover:text-ink"><Icon name="flag" className="h-4 w-4" />Report</button>
+              </p>
             </div>
           ) : (
             <form

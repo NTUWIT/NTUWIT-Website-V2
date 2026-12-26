@@ -45,7 +45,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <p>To sign you in, our sign-in provider holds your email address, your name if you give one, your photo if you add one, and technical details such as your IP address and browser.</p>
         <p>Your matching profile holds what you put in it: a name, a line about yourself, a description, your roles, skills and working style, your track, and up to two links. We also turn those words into a list of numbers that captures their meaning, which is what we compare. We record when you agreed to this notice.</p>
         <p>If you use messages, we hold what you send, who you have a conversation with, whether you have blocked anyone, and how many messages you have sent today, because everyone has a daily limit. We do not store the requests you make when you search. Your browser remembers them on your own device.</p>
-        <p>If you report someone, or someone reports you, we keep a copy of the conversation between the two of you and of the reported profile, as they were at that moment, with the reason and any note.</p>
+        <p>If you report someone, or someone reports you, we keep a copy of the conversation between the two of you and of the reported profile, as they were at that moment, with the reason and any note. We also keep a scrambled fingerprint of your email address, which cannot be turned back into the address, so that a blocked person cannot simply join again.</p>
         <p>
           Please do not give us more than this. Leave out anything you would rather keep private. The form warns you about some details, but it cannot catch them all.
         </p>
@@ -77,7 +77,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     title: "Who can see it",
     body: (
       <>
-        <p>If you turn visibility on, any signed-in participant can see your profile, photo and links, and can share a link to it that only signed-in participants can open. Someone you have blocked cannot see you. Your email address is never shown. </p>
+        <p>If you turn visibility on, any signed-in participant can see your profile, photo and links, and can share a link to it that only signed-in participants can open. Someone you have blocked cannot find you. If the two of you have talked, the conversation stays and says that you blocked them. Your email address is never shown. </p>
         <p><strong className="font-medium text-ink">Messages are not private from us.</strong> A small number of organisers can read profiles and conversations to look into a report, keep people safe or fix a problem. Each time one of them opens a conversation or a report, it is written down with their name and the time.</p>
         <p>We may share what we hold with the police, the Online Safety Commission or the university if the law requires it or if someone is in danger.</p>
         <p>These companies process data for us: Clerk (sign-in and photos), Neon (the profile database), Vercel (website hosting), Upstash (request limits, using your account ID) and Stream (messages, once you open your inbox or someone writes to you). When a report arrives, organisers get an alert through Telegram, which holds no names and no messages.</p>
@@ -91,7 +91,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          We delete every matching profile, and the messages sent through it, on {MATCH_CLOSES_LABEL}. You can delete your account sooner in Settings, and that takes effect straight away. The daily message count is cleared within two days. If somebody has blocked you, their block stays in place until the same date, so that deleting a profile is not a way around it. Database backups may hold a copy for a short time before they expire.
+          We delete every matching profile, and the messages sent through it, on {MATCH_CLOSES_LABEL}. You can delete your account sooner in Settings, and your profile, photo and sign-in are gone straight away. Conversations stay with the people you wrote to, under “Deleted account”. Organisers can still see the name you used and those conversations, so that harm cannot be hidden by leaving, and all of it is deleted on the same date. The daily message count is cleared within two days. If somebody has blocked you, their block stays in place until the same date, so that deleting a profile is not a way around it. Database backups may hold a copy for a short time before they expire.
         </p>
         <p>Reports, the copies that come with them, blocked accounts and the record of what organisers opened are also deleted on that date. A report that is still being looked into stays until it is settled. Deleting your account does not delete a report about you.</p>
         <p>Deleting your account also deletes your sign-in, which is the same one you use elsewhere on the NTU Women in Tech website.</p>

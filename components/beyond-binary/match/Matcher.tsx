@@ -359,7 +359,7 @@ function Said({ children, busy }: { children: React.ReactNode; busy?: boolean })
   return (
     <div className="flex gap-4 max-sm:gap-3">
       <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-pink">
-        <Star className={cn("h-[14px] translate-y-[-1px]", busy && "star-think")} />
+        <Star className={cn("!h-[14px] translate-y-[-2.3px]", busy && "star-think")} />
         <span className="sr-only">Beyond Binary matcher</span>
       </span>
       <div className="min-w-0 flex-1">{children}</div>

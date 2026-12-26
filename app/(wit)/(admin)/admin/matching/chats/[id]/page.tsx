@@ -3,17 +3,17 @@ import { notFound } from "next/navigation";
 import { BlockControl } from "@/components/admin/matching/Controls";
 import { Transcript } from "@/components/admin/matching/Transcript";
 import { Panel } from "@/components/ide/primitives";
-import { requireAdmin } from "@/lib/auth";
+import { adminOnly } from "@/lib/auth";
 import { isChatOn, isDatabaseSet } from "@/lib/match";
 import { getChat, record, standing } from "@/lib/match-reports";
 
 export const dynamic = "force-dynamic";
 
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
+  const admin = await adminOnly();
   if (!isDatabaseSet() || !isChatOn()) return null;
   const { id } = await params;
   if (!/^[0-9a-f]{40}$/.test(id)) notFound();
-  const admin = await requireAdmin();
   const chat = await getChat(id);
   if (!chat) notFound();
   // Recorded before anything is shown.

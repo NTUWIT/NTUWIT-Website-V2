@@ -64,7 +64,7 @@ export function ReportForm({ person, onCancel, onDone }: { person: { userId: str
         <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} className="h-5 w-5 accent-pink-deep" />
         Block {person.name} too
       </label>
-      <p className="mt-3 text-[13px] leading-[1.4] text-muted">We will read this chat. {person.name} is not told.</p>
+      <p className="mt-3 text-[13px] leading-[1.4] text-muted">We will read this chat. {person.name} is not told about the report.</p>
       {error && <p role="alert" className="mt-2 text-[14px] text-pink-deep">{error}</p>}
       <div className="mt-4 flex gap-1">
         <button type="submit" disabled={!reason || state === "sending"} className="h-12 flex-1 rounded-btn bg-pink-deep text-p4 text-white transition-colors duration-300 hover:bg-night disabled:bg-tag disabled:text-muted">

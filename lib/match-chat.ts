@@ -141,26 +141,30 @@ export async function sendMessage(userId: string, targetId: string, text: string
   return { channelId: id, left };
 }
 
-/** Everyone this person has a conversation with, and everyone they have blocked. Names come from us, not from Stream. */
+/**
+ * Everyone this person has a conversation with, and everyone they have blocked. A conversation never vanishes:
+ * `closed` says why it cannot go on. Names come from us, not from Stream.
+ */
 export async function chatPeople(userId: string): Promise<{ people: ChatPerson[]; blocked: ChatPerson[] }> {
   const q = await db();
   const rows = await q(
-    `SELECT p.user_id AS "userId", p.name, p.image_url AS "imageUrl", x.started_at IS NOT NULL AS started,
-       cardinality(x.blocked_by) > 0 AS blocked, $1 = ANY(x.blocked_by) AS mine
-     FROM bb_match_pairs x JOIN bb_match_profiles p ON p.user_id = CASE WHEN x.a = $1 THEN x.b ELSE x.a END
+    `SELECT o.id AS "userId", COALESCE(p.name, 'Deleted account') AS name, p.image_url AS "imageUrl", x.started_at IS NOT NULL AS started,
+       CASE WHEN p.user_id IS NULL OR EXISTS (SELECT 1 FROM bb_match_bans n WHERE n.user_id = o.id) THEN 'gone'
+            WHEN $1 = ANY(x.blocked_by) THEN 'you' WHEN o.id = ANY(x.blocked_by) THEN 'them' END AS closed
+     FROM bb_match_pairs x CROSS JOIN LATERAL (SELECT CASE WHEN x.a = $1 THEN x.b ELSE x.a END AS id) o
+       LEFT JOIN bb_match_profiles p ON p.user_id = o.id
      WHERE x.a = $1 OR x.b = $1`,
     [userId],
   );
   const slim = (r: Record<string, unknown>): ChatPerson => ({
     userId: r.userId as string,
     name: r.name as string,
-    imageUrl: r.imageUrl as string | null,
+    // Somebody who has blocked this person no longer shows them a face.
+    imageUrl: r.closed === "them" || r.closed === "gone" ? null : (r.imageUrl as string | null),
     channelId: channelId(userId, r.userId as string),
+    closed: r.closed as ChatPerson["closed"],
   });
-  return {
-    people: rows.filter((r) => r.started && !r.blocked).map(slim),
-    blocked: rows.filter((r) => r.mine).map(slim),
-  };
+  return { people: rows.filter((r) => r.started).map(slim), blocked: rows.filter((r) => r.closed === "you").map(slim) };
 }
 
 export type Line = { at: string; from: string; text: string };
@@ -187,7 +191,7 @@ export async function hasTalked(x: string, y: string): Promise<boolean> {
   return (await q("SELECT 1 FROM bb_match_pairs WHERE a = $1 AND b = $2 AND started_at IS NOT NULL", [a, b])).length > 0;
 }
 
-/** Neither person can find or message the other while a block is in place. The other person is not told. */
+/** Neither person can find or message the other while a block is in place. */
 export async function setBlock(userId: string, targetId: string, on: boolean) {
   const q = await db();
   const [a, b] = sorted(userId, targetId);

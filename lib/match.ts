@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHmac } from "node:crypto";
+
 import { neon } from "@neondatabase/serverless";
 import { StreamChat } from "stream-chat";
 
@@ -75,6 +77,16 @@ const SCHEMA = [
     created_at      timestamptz NOT NULL DEFAULT now(),
     updated_at      timestamptz NOT NULL DEFAULT now()
   )`,
+  // CREATE TABLE IF NOT EXISTS leaves an older table as it was, so databases from before this version are
+  // brought up to date here. Without it, saving fails on columns that no longer exist in the code.
+  // Profiles used to say who someone hoped to meet. That is asked in the search now, so it is not kept.
+  `DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+               AND table_name = 'bb_match_profiles' AND column_name IN ('want_roles', 'want_skills', 'want_note', 'want_vec', 'offer_vec')) THEN
+      ALTER TABLE bb_match_profiles DROP COLUMN IF EXISTS want_roles, DROP COLUMN IF EXISTS want_skills,
+        DROP COLUMN IF EXISTS want_note, DROP COLUMN IF EXISTS want_vec, DROP COLUMN IF EXISTS offer_vec;
+    END IF;
+  END $$`,
   // Two people who have talked, or where one has blocked the other. a sorts before b.
   `CREATE TABLE IF NOT EXISTS bb_match_pairs (
     a          text NOT NULL,
@@ -111,6 +123,13 @@ const SCHEMA = [
     closed_by     text,
     outcome       text
   )`,
+  // An earlier version used jsonb, which reorders keys and would make every receipt look altered.
+  `DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+               AND table_name = 'bb_match_reports' AND column_name = 'messages' AND data_type = 'jsonb') THEN
+      ALTER TABLE bb_match_reports ALTER COLUMN profile TYPE json USING profile::json, ALTER COLUMN messages TYPE json USING messages::json;
+    END IF;
+  END $$`,
   "CREATE INDEX IF NOT EXISTS bb_match_reports_target ON bb_match_reports (target_id)",
   // Accounts the organisers have blocked from matching.
   `CREATE TABLE IF NOT EXISTS bb_match_bans (
@@ -127,6 +146,22 @@ const SCHEMA = [
     subject text NOT NULL,
     at      timestamptz NOT NULL DEFAULT now()
   )`,
+  // Who has left. The profile is gone, but their conversations and any report still need to say who it was.
+  `CREATE TABLE IF NOT EXISTS bb_match_left (
+    user_id   text PRIMARY KEY,
+    name      text NOT NULL,
+    email_key text,
+    at        timestamptz NOT NULL DEFAULT now()
+  )`,
+  // email_key: a fingerprint of the address, so a new account cannot undo a block. alert: whether Telegram got it.
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+                   AND table_name = 'bb_match_reports' AND column_name = 'alert') THEN
+      ALTER TABLE bb_match_profiles ADD COLUMN IF NOT EXISTS email_key text;
+      ALTER TABLE bb_match_bans ADD COLUMN IF NOT EXISTS email_key text;
+      ALTER TABLE bb_match_reports ADD COLUMN IF NOT EXISTS alert text;
+    END IF;
+  END $$`,
 ];
 
 /**
@@ -163,6 +198,38 @@ const VISIBLE = "p.listed AND NOT EXISTS (SELECT 1 FROM bb_match_bans n WHERE n.
 export async function isBanned(userId: string): Promise<boolean> {
   const q = await db();
   return (await q("SELECT 1 FROM bb_match_bans WHERE user_id = $1", [userId])).length > 0;
+}
+
+/** Blocked by the organisers, or deleted moments ago with a session that has not run out yet. */
+export async function isShut(userId: string): Promise<boolean> {
+  const q = await db();
+  return (await q("SELECT 1 FROM bb_match_bans WHERE user_id = $1 UNION ALL SELECT 1 FROM bb_match_left WHERE user_id = $1", [userId])).length > 0;
+}
+
+/**
+ * The same for every way of writing one address (capitals, "+anything", dots in Gmail), and of no use to
+ * anyone who does not hold our secret.
+ */
+export function emailKey(email: string): string {
+  const [name = "", domain = ""] = email.trim().toLowerCase().split("@");
+  const gmail = domain === "gmail.com" || domain === "googlemail.com";
+  const plain = name.split("+")[0]!;
+  return createHmac("sha256", process.env.CLERK_SECRET_KEY ?? "").update(`${gmail ? plain.replaceAll(".", "") : plain}@${gmail ? "gmail.com" : domain}`).digest("hex");
+}
+
+/**
+ * Run when someone opens matching or saves a profile. If the organisers blocked an earlier account with this
+ * address, this one is blocked too. False means they may not come in.
+ */
+export async function admit(userId: string, key: string): Promise<boolean> {
+  const q = await db();
+  await q(
+    `INSERT INTO bb_match_bans (user_id, reason, by_id, email_key)
+     SELECT $1, reason, by_id, email_key FROM bb_match_bans WHERE email_key = $2 LIMIT 1 ON CONFLICT DO NOTHING`,
+    [userId, key],
+  );
+  await q("UPDATE bb_match_profiles SET email_key = $2 WHERE user_id = $1 AND email_key IS DISTINCT FROM $2", [userId, key]);
+  return !(await isShut(userId));
 }
 
 export type SavedProfile = PublicProfile & { listed: boolean; consentVersion: string };
@@ -206,21 +273,32 @@ export const profileText = (p: ProfileInput) =>
     .filter(Boolean)
     .join(". ");
 
-export async function saveProfile(userId: string, imageUrl: string | null, p: ProfileInput) {
+export async function saveProfile(userId: string, imageUrl: string | null, p: ProfileInput, key: string | null = null) {
   const [q, vec] = await Promise.all([db(), embed(profileText(p))]);
   await q(
     `INSERT INTO bb_match_profiles
-       (user_id, name, image_url, tagline, about, building, roles, skills, traits, track, links, listed, profile_vec, consent_version)
-     VALUES ($1, $2, $3, $4, $5, $6, $7::text[], $8::text[], $9::text[], $10, $11::text[], $12, $13::vector, $14)
+       (user_id, name, image_url, tagline, about, building, roles, skills, traits, track, links, listed, profile_vec, consent_version, email_key)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::text[], $8::text[], $9::text[], $10, $11::text[], $12, $13::vector, $14, $15)
      ON CONFLICT (user_id) DO UPDATE SET
        name = EXCLUDED.name, image_url = EXCLUDED.image_url, tagline = EXCLUDED.tagline, about = EXCLUDED.about,
        building = EXCLUDED.building, roles = EXCLUDED.roles, skills = EXCLUDED.skills, traits = EXCLUDED.traits,
        track = EXCLUDED.track, links = EXCLUDED.links, listed = EXCLUDED.listed, profile_vec = EXCLUDED.profile_vec,
        consent_at = CASE WHEN bb_match_profiles.consent_version = EXCLUDED.consent_version
                          THEN bb_match_profiles.consent_at ELSE now() END,
-       consent_version = EXCLUDED.consent_version, updated_at = now()`,
-    [userId, p.name, imageUrl, p.tagline, p.about, p.building, p.roles, p.skills, p.traits, p.track, p.links, p.listed, vec, CONSENT_VERSION],
+       consent_version = EXCLUDED.consent_version, email_key = EXCLUDED.email_key, updated_at = now()`,
+    [userId, p.name, imageUrl, p.tagline, p.about, p.building, p.roles, p.skills, p.traits, p.track, p.links, p.listed, vec, CONSENT_VERSION, key],
   );
+  // Whoever blocked an earlier account of theirs has blocked this one too, unless they have since changed their mind.
+  if (key)
+    await q(
+      `INSERT INTO bb_match_pairs (a, b, blocked_by)
+       SELECT LEAST($1, o.id), GREATEST($1, o.id), ARRAY[o.id]
+       FROM bb_match_left l JOIN bb_match_pairs x ON l.user_id IN (x.a, x.b)
+         CROSS JOIN LATERAL (SELECT CASE WHEN x.a = l.user_id THEN x.b ELSE x.a END AS id) o
+       WHERE l.email_key = $2 AND l.user_id <> $1 AND o.id <> $1 AND o.id = ANY(x.blocked_by)
+       ON CONFLICT DO NOTHING`,
+      [userId, key],
+    );
 }
 
 export async function setPhoto(userId: string, imageUrl: string | null) {
@@ -250,13 +328,25 @@ async function deleteChatUser(userId: string) {
     });
 }
 
-/** Removes the profile and, if they ever opened messages, their Stream account and everything they sent. */
+/**
+ * Someone leaves. Their profile, photo and match data go at once and nobody can find or write to them again.
+ * Conversations stay, for the other person and for the organisers, under "Deleted account" and with no way to
+ * carry on. Everything left behind goes with the rest when matching closes. Safe to run twice.
+ */
 export async function deleteProfile(userId: string) {
   const q = await db();
-  await deleteChatUser(userId);
-  // If someone else blocked this person, that stays, so deleting and rejoining is not a way around a block.
-  await q("DELETE FROM bb_match_pairs WHERE (a = $1 AND NOT b = ANY(blocked_by)) OR (b = $1 AND NOT a = ANY(blocked_by))", [userId]);
-  await q("UPDATE bb_match_pairs SET started_at = NULL, blocked_by = array_remove(blocked_by, $1) WHERE a = $1 OR b = $1", [userId]);
+  if (isChatOn()) {
+    const s = streamServer();
+    // Cuts any open connection. Someone who never opened messages is unknown to Stream, which is fine.
+    const unknown = (e: { status?: number }) => {
+      if (e?.status !== 404 && e?.status !== 400) throw e;
+    };
+    await s.partialUpdateUser({ id: userId, set: { name: "Deleted account" } }).catch(unknown);
+    await s.revokeUserToken(userId, new Date()).catch(unknown);
+  }
+  await q("INSERT INTO bb_match_left (user_id, name, email_key) SELECT user_id, name, email_key FROM bb_match_profiles WHERE user_id = $1 ON CONFLICT DO NOTHING", [userId]);
+  // Their own blocks are no longer needed. Blocks against them are, see saveProfile.
+  await q("DELETE FROM bb_match_pairs WHERE started_at IS NULL AND ((a = $1 AND NOT b = ANY(blocked_by)) OR (b = $1 AND NOT a = ANY(blocked_by)))", [userId]);
   await q("DELETE FROM bb_match_profiles WHERE user_id = $1", [userId]);
 }
 
@@ -270,7 +360,7 @@ export async function deleteExpired(): Promise<number> {
   const q = await db();
   await q("DELETE FROM bb_match_sends WHERE day < (now() AT TIME ZONE 'Asia/Singapore')::date");
   if (!isMatchOver()) return 0;
-  const ids = (await q(`SELECT user_id FROM bb_match_profiles LIMIT ${EXPIRE_SLICE}`)).map((r) => r.user_id as string);
+  const ids = (await q(`SELECT user_id FROM bb_match_profiles UNION SELECT user_id FROM bb_match_left LIMIT ${EXPIRE_SLICE}`)).map((r) => r.user_id as string);
   const gone: string[] = [];
   // ponytail: 5 Stream deletions at a time keeps 200 inside the cron's minute; raise it if Stream allows more.
   for (let i = 0; i < ids.length; i += 5) {
@@ -282,6 +372,7 @@ export async function deleteExpired(): Promise<number> {
     });
   }
   await q("DELETE FROM bb_match_profiles WHERE user_id = ANY($1::text[])", [gone]);
+  await q("DELETE FROM bb_match_left WHERE user_id = ANY($1::text[])", [gone]);
   if (ids.length < EXPIRE_SLICE && gone.length === ids.length) {
     await q("DELETE FROM bb_match_pairs");
     await q("DELETE FROM bb_match_bans");

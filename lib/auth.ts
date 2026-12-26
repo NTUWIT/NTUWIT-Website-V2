@@ -2,6 +2,8 @@ import "server-only";
 
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 
 import { isGuestId, resolveAuthMode, resolveParticipant, type ResolvedAuthMode } from "@/lib/auth-mode";
 import { getGuestNames } from "@/lib/db/queries";
@@ -52,7 +54,7 @@ export async function currentGuestName(): Promise<string | null> {
  * trusted from the session token, so revoking it takes effect immediately and
  * no JWT template has to be configured.
  */
-export async function isAdmin(): Promise<boolean> {
+export const isAdmin = cache(async (): Promise<boolean> => {
   const { userId } = await auth();
   if (!userId) return false;
   try {
@@ -63,6 +65,17 @@ export async function isAdmin(): Promise<boolean> {
     // A Clerk outage must never accidentally grant access.
     return false;
   }
+});
+
+/**
+ * First line of every admin page. The layout checks too, but Next can answer a request for a page without
+ * running its layout again, so a page that shows anything private has to check for itself.
+ */
+export async function adminOnly(): Promise<string> {
+  const { userId } = await auth();
+  if (!userId) redirect("/sign-in?next=/admin");
+  if (!(await isAdmin())) notFound();
+  return userId;
 }
 
 /** Throws rather than returning, so a server action cannot forget to check. */

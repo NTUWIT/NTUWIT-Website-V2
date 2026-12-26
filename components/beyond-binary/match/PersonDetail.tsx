@@ -103,7 +103,7 @@ export function PersonDetail({ person: p, match, onClose, onMessage, onBlocked }
             <ReportForm person={p} onCancel={() => setAsking("")} onDone={(blocked) => (blocked ? onBlocked() : setAsking(""))} />
           ) : asking === "block" ? (
             <div role="alert" className="rounded-box bg-white p-4 text-ink">
-              <p className="leading-[1.45]">You will not see each other again. They are not told.</p>
+              <p className="leading-[1.45]">You will not see each other in matching. If you have talked, {p.name} will see that you blocked them.</p>
               <div className="mt-4 flex gap-[3px]">
                 <button type="button" onClick={block} className="rounded-btn bg-pink-deep px-4 py-3 leading-none text-white hover:bg-night">Block {p.name}</button>
                 <button type="button" onClick={() => setAsking("")} className="rounded-btn bg-tag px-4 py-3 leading-none hover:bg-mist">Go back</button>

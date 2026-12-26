@@ -130,9 +130,9 @@ export function SettingsPanel({ userId, hasProfile, onClose }: { userId: string;
         <Group title="Leave">
           {asking ? (
             <div role="alert" className="p-4">
-              <p className="text-p4 leading-[1.4]">Your profile, messages and sign-in will be deleted for good.</p>
+              <p className="text-p4 leading-[1.4]">Your profile and sign-in will be deleted for good. People you wrote to keep the conversation, without your name.</p>
               <div className="mt-4 flex gap-1">
-                <button type="button" onClick={remove} disabled={deleting} className="h-12 flex-1 rounded-btn bg-pink-deep text-p4 text-white transition-colors duration-300 hover:bg-night disabled:opacity-60">{deleting ? "Deleting" : "Delete everything"}</button>
+                <button type="button" onClick={remove} disabled={deleting} className="h-12 flex-1 rounded-btn bg-pink-deep text-p4 text-white transition-colors duration-300 hover:bg-night disabled:opacity-60">{deleting ? "Deleting" : "Delete account"}</button>
                 <button type="button" onClick={() => setAsking(false)} disabled={deleting} className="h-12 rounded-btn bg-tag px-5 text-p4 transition-colors duration-300 hover:bg-mist">Keep it</button>
               </div>
             </div>

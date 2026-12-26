@@ -7,7 +7,7 @@ const link = "text-ink underline underline-offset-2";
 const SUMMARY = [
   { title: "Be kind", text: "Treat everyone here the way you would treat a teammate." },
   { title: "Be yourself", text: "Use your real name, your own photo and your own words." },
-  { title: "Speak up", text: "Report anything that feels wrong. The other person is not told." },
+  { title: "Speak up", text: "Report anything that feels wrong. The other person is not told who reported them." },
 ];
 
 const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [

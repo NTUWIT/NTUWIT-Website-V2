@@ -1,9 +1,11 @@
+import { adminOnly } from "@/lib/auth";
 import { Console } from "@/components/admin/Console";
 import { getActiveSelection, getEventClock, listAllProblems, listSets } from "@/lib/db/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  await adminOnly();
   const [clock, active, sets, problems] = await Promise.all([
     getEventClock(),
     getActiveSelection(),

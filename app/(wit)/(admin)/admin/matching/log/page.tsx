@@ -1,3 +1,4 @@
+import { adminOnly } from "@/lib/auth";
 import { When } from "@/components/admin/matching/When";
 import { Panel } from "@/components/ide/primitives";
 import { isDatabaseSet } from "@/lib/match";
@@ -7,6 +8,7 @@ import { describeParticipants } from "@/lib/users";
 export const dynamic = "force-dynamic";
 
 export default async function LogPage() {
+  await adminOnly();
   if (!isDatabaseSet()) return null;
   const log = await listAudit();
   const [admins, names] = await Promise.all([describeParticipants(log.map((l) => l.by)), namesOf(log.map((l) => l.subject))]);

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { blockAccount, finishReport, unblockAccount, type Result } from "@/app/(wit)/(admin)/admin/matching/actions";
+import { blockAccount, finishReport, sendAlert, unblockAccount, type Result } from "@/app/(wit)/(admin)/admin/matching/actions";
 import { PrimaryButton, SecondaryButton, Spinner } from "@/components/ide/primitives";
 
 /** Runs an admin action and says so if it fails. */
@@ -81,5 +81,20 @@ export function ReceiptButton({ name, text }: { name: string; text: string }) {
       >
         Download receipt
       </SecondaryButton>
+  );
+}
+
+/** Tests the Telegram alert, or sends one again for a report that was missed. */
+export function AlertButton({ reportId }: { reportId?: string }) {
+  const { busy, error, act } = useAction();
+  const [sent, setSent] = useState(false);
+  return (
+    <span className="flex flex-wrap items-center gap-3">
+      <SecondaryButton disabled={busy} onClick={() => act(() => sendAlert(reportId), () => setSent(true))}>
+        {busy && <Spinner />}
+        {sent ? "Sent" : reportId ? "Send alert again" : "Test Telegram alert"}
+      </SecondaryButton>
+      {error && <span role="alert" className="text-xs text-ide-fail">{error}</span>}
+    </span>
   );
 }
