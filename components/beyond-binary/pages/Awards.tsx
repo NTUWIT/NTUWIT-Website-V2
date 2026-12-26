@@ -94,15 +94,15 @@ function Screens() {
 function Blocks() {
   return (
     <svg aria-hidden="true" viewBox="0 0 320 190" className="h-full w-full" fill="none">
-      <path className="flow" d="M88 48h42c22 0 22 47 44 47h34M88 142h42c22 0 22-47 44-47" stroke="rgba(255,255,255,.7)" strokeWidth="1.5" strokeDasharray="5 6" />
+      <path className="flow" d="M88 48h42c22 0 22 47 44 47h34M88 142h42c22 0 22-47 44-47" stroke="rgba(8,11,31,.35)" strokeWidth="1.5" strokeDasharray="5 6" />
       {[
         [16, 26, 72, 44],
         [16, 120, 72, 44],
       ].map(([x, y, w, h]) => (
         <g key={y}>
-          <rect x={x} y={y} width={w} height={h} rx="10" fill="rgba(255,255,255,.22)" />
-          <rect x={x! + 12} y={y! + 14} width="34" height="5" rx="2.5" fill="#fff" />
-          <rect x={x! + 12} y={y! + 25} width="46" height="5" rx="2.5" fill="rgba(255,255,255,.5)" />
+          <rect x={x} y={y} width={w} height={h} rx="10" fill="#fff" />
+          <rect x={x! + 12} y={y! + 14} width="34" height="5" rx="2.5" fill="rgba(8,11,31,.8)" />
+          <rect x={x! + 12} y={y! + 25} width="46" height="5" rx="2.5" fill="rgba(8,11,31,.18)" />
         </g>
       ))}
       <rect x="208" y="55" width="96" height="80" rx="14" fill="#fff" />
@@ -238,23 +238,24 @@ export function Awards() {
           <SpecialTile
             name="Mobbin"
             award={s.mobbin}
-            className="fill-pink-soft -d1 col-span-6 min-h-[560px] text-ink max-md:col-span-12 max-md:min-h-[500px]"
+            white
+            className="fill-ember -d1 col-span-6 min-h-[560px] text-white max-md:col-span-12 max-md:min-h-[500px]"
             graphic={<Screens />}
             graphicClass="h-[240px]"
           />
           <SpecialTile
             name="Momen"
             award={s.momen}
-            className="fill-ember -d2 col-span-6 min-h-[560px] text-white max-md:col-span-12 max-md:min-h-[480px]"
+            className="bg-tag -d2 col-span-6 min-h-[560px] text-ink max-md:col-span-12 max-md:min-h-[480px]"
             graphic={<Blocks />}
             graphicClass="h-[220px]"
           />
-          <article className={cn(tile, "-d3 col-span-12 bg-night text-white")}>
+          <article className={cn(tile, "-d3 col-span-12 bg-tag text-ink")}>
             <div className="grid grid-cols-12 items-end gap-y-6">
               <h3 className="col-span-7 text-h5 font-normal leading-[1] tracking-[-0.02em] max-md:col-span-12 max-md:text-h5-m">{everyone.title}</h3>
-              <p className="col-span-5 max-w-[420px] text-p4 leading-[1.35] text-white/75 max-md:col-span-12">{everyone.text}</p>
+              <p className="col-span-5 max-w-[420px] text-p4 leading-[1.35] text-muted max-md:col-span-12">{everyone.text}</p>
             </div>
-            <ul className="mt-12 flex flex-wrap items-center justify-between gap-x-10 gap-y-7 border-t border-white/20 pt-8 max-md:mt-8 max-md:justify-start max-md:gap-x-8">
+            <ul className="mt-12 flex flex-wrap items-center justify-between gap-x-10 gap-y-7 border-t border-ink/10 pt-8 max-md:mt-8 max-md:justify-start max-md:gap-x-8">
               {everyone.logos.map((n) => (
                 <li key={n} className="flex">
                   <PartnerLogo l={logo(n)} area={62} className="max-md:[zoom:0.8]" />
@@ -280,12 +281,14 @@ type SpecialProps = {
   graphic: React.ReactNode;
   graphicClass: string;
   wide?: boolean;
+  /** draw the partner's one-colour white logo */
+  white?: boolean;
 };
 
-function SpecialTile({ name, award, className, graphic, graphicClass, wide }: SpecialProps) {
+function SpecialTile({ name, award, className, graphic, graphicClass, wide, white }: SpecialProps) {
   return (
     <article className={cn(tile, className)}>
-      <PartnerLogo l={logo(name)} area={64} className="self-start" />
+      <PartnerLogo l={logo(name)} area={64} white={white} className="self-start" />
       <div className={cn("my-auto w-full py-8", graphicClass, "box-content")}>{graphic}</div>
       <div className={cn(wide && "grid grid-cols-12 items-end max-md:block")}>
         <h3 className="col-span-7 text-h4 font-normal leading-[1] tracking-[-0.02em] max-md:text-h4-m">{award.title}</h3>

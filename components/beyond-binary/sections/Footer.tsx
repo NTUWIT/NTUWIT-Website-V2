@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap, useGSAP } from "@/lib/beyond-binary/gsap";
-import { email, footer, nav, socials, REGISTER_URL } from "@/lib/beyond-binary/data";
+import { email, footer, nav, PRIVACY_PATH, RULES_PATH, socials, REGISTER_URL } from "@/lib/beyond-binary/data";
 import { navHref, useUI } from "@/components/beyond-binary/providers/UIProvider";
 import { ArrowUpRight } from "@/components/beyond-binary/ui/Button";
 import { FollowCursor } from "@/components/beyond-binary/ui/FollowCursor";
@@ -179,6 +179,14 @@ export function Footer() {
             <button type="button" onClick={() => openModal("mail")} className="hover:text-white">
               {footer.legal}
             </button>
+            .{" "}
+            <a href={PRIVACY_PATH} className="hover:text-white">
+              Privacy
+            </a>
+            .{" "}
+            <a href={RULES_PATH} className="hover:text-white">
+              Rules
+            </a>
           </p>
         </div>
       </div>

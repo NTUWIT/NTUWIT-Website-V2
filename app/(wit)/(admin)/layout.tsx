@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { AccountMenu } from "@/components/ide/AccountMenu";
 import { isAdmin } from "@/lib/auth";
+import { isDatabaseSet } from "@/lib/match";
+import { openReports } from "@/lib/match-reports";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!(await auth()).userId) redirect("/sign-in?next=/admin");
   if (!(await isAdmin())) notFound();
 
+  // The matching database is separate and may be missing or asleep; the console must not depend on it.
+  const waiting = isDatabaseSet() ? await openReports().catch(() => 0) : 0;
+
   return (
     <div className="ide-surface flex min-h-screen flex-col">
       <header className="flex h-13 shrink-0 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
@@ -34,10 +39,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/results" className="rounded-control px-2.5 py-2 transition hover:bg-ide-panel-2 hover:text-ide-ink">
             Results
           </Link>
-          <Link href="/ide" className="rounded-control px-2.5 py-2 transition hover:bg-ide-panel-2 hover:text-ide-ink">
+          <Link href="/admin/matching" className="flex items-center gap-1.5 rounded-control px-2.5 py-2 transition hover:bg-ide-panel-2 hover:text-ide-ink">
+            Matching
+            {waiting > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ide-fail px-1.5 text-xs font-semibold tabular-nums text-ide-panel">
+                {waiting}
+                <span className="sr-only"> open reports</span>
+              </span>
+            )}
+          </Link>
+          <Link href="/ide" className="max-sm:hidden whitespace-nowrap rounded-control px-2.5 py-2 transition hover:bg-ide-panel-2 hover:text-ide-ink">
             WIT IDE
           </Link>
-          <Link href="/" className="rounded-control px-2.5 py-2 transition hover:bg-ide-panel-2 hover:text-ide-ink">
+          <Link href="/" className="max-sm:hidden whitespace-nowrap rounded-control px-2.5 py-2 transition hover:bg-ide-panel-2 hover:text-ide-ink">
             Main site
           </Link>
           <AccountMenu />

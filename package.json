@@ -4,14 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "yarn model && next build",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "seed": "tsx --conditions=react-server --env-file=.env scripts/seed.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --conditions=react-server scripts/check-tokens.ts && tsx --conditions=react-server scripts/check-units.ts && tsx --conditions=react-server scripts/check-problems.ts && tsx --conditions=react-server scripts/check-api.ts && tsx --conditions=react-server scripts/check-auth-mode.ts && tsx --conditions=react-server scripts/check-results.ts && tsx scripts/check-visualization.ts && tsx --conditions=react-server scripts/check-match.ts",
+    "test": "tsx --conditions=react-server scripts/check-tokens.ts && tsx --conditions=react-server scripts/check-units.ts && tsx --conditions=react-server scripts/check-problems.ts && tsx --conditions=react-server scripts/check-api.ts && tsx --conditions=react-server scripts/check-auth-mode.ts && tsx --conditions=react-server scripts/check-results.ts && tsx scripts/check-visualization.ts && tsx --conditions=react-server scripts/check-match.ts && tsx --conditions=react-server scripts/check-match-chat.ts",
     "event": "tsx --conditions=react-server --env-file=.env scripts/event.ts",
     "check:e2e": "tsx --conditions=react-server --env-file=.env scripts/check-e2e.ts",
     "check:problems": "tsx --conditions=react-server --env-file=.env scripts/check-problems.ts",
@@ -21,13 +21,18 @@
     "check:types": "tsx --conditions=react-server --env-file=.env scripts/check-types.ts",
     "load:bank": "tsx --conditions=react-server --env-file=.env --tsconfig scripts/tsconfig.load.json scripts/load-problem-bank.ts",
     "load:test": "tsx --conditions=react-server --env-file=.env scripts/load-test.ts",
-    "check:capabilities": "tsx --conditions=react-server --env-file=.env scripts/check-capabilities.ts"
+    "check:capabilities": "tsx --conditions=react-server --env-file=.env scripts/check-capabilities.ts",
+    "model": "node scripts/fetch-embedding-model.mjs",
+    "eval:match": "tsx --conditions=react-server scripts/eval-match.ts",
+    "check:chat": "tsx --conditions=react-server --env-file=.env scripts/check-match-chat.ts --live",
+    "demo:people": "tsx --conditions=react-server --env-file=.env scripts/demo-people.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.0",
     "@fontsource-variable/figtree": "^5.1.1",
     "@fontsource-variable/newsreader": "^5.1.1",
     "@gsap/react": "^2.1.2",
+    "@huggingface/transformers": "^4.3.2",
     "@monaco-editor/react": "^4.7.0",
     "@neondatabase/serverless": "^1.1.0",
     "@upstash/ratelimit": "^2.0.8",
@@ -47,6 +52,8 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-pgvector": "^0.2.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

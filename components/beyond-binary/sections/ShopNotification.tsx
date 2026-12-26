@@ -2,13 +2,22 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { shop } from "@/lib/beyond-binary/data";
+import { partners, shop } from "@/lib/beyond-binary/data";
 import { useUI } from "@/components/beyond-binary/providers/UIProvider";
 import { CircleButton } from "@/components/beyond-binary/ui/Button";
 import { Scramble } from "@/components/beyond-binary/ui/Scramble";
 
-const posters = ["fill-pink-glow", "fill-peach-glow", "fill-ember", "fill-pink-soft", "fill-dusk-glow"];
-const tiles = posters.map((fill, i) => ({ fill, name: shop.tiles[i % shop.tiles.length]! }));
+const LOGOS = new Map(partners.tiers.flatMap((t) => t.logos.map((l) => [l.name, l.logo] as const)));
+/** Momen's logo only comes in colour, so it gets the plain tile. */
+const COLOUR_ONLY = new Set(["Momen", "Agora"]);
+const posters = ["fill-pink-glow", "fill-ember", "fill-dusk-glow", "fill-night-glow"];
+const tiles = shop.tiles.map((name, i) => ({ name, fill: COLOUR_ONLY.has(name) ? "bg-tag" : posters[i % posters.length]! }));
+
+/** Fills the tile's width: white on a gradient, or the partner's own colours on the plain tile. */
+function ToolLogo({ name }: { name: string }) {
+  const draw = `url(/beyond-binary/partners/${LOGOS.get(name)}.png) center / contain no-repeat`;
+  return <span role="img" aria-label={name} className="block h-full w-full" style={COLOUR_ONLY.has(name) ? { background: draw } : { background: "#fff", WebkitMask: draw, mask: draw }} />;
+}
 
 /** macOS-style floating window: the partner tools every participant gets. */
 export function ShopNotification() {
@@ -70,16 +79,10 @@ export function ShopNotification() {
                 transition={{ duration: 9, ease: "linear", repeat: Infinity, repeatType: "mirror" }}
               >
                 {[...tiles, ...tiles].map((t, i) => (
-                  <div key={i} className={`fill-sm h-full w-[96px] shrink-0 rounded-[6px] ${t.fill} max-md:w-[26px]`}>
-                    <span
-                      role="img"
-                      aria-label={t.name}
-                      className="absolute inset-x-3 inset-y-0 bg-white max-md:hidden"
-                      style={{
-                        WebkitMask: `url(/beyond-binary/partners/${t.name.toLowerCase()}.png) center / contain no-repeat`,
-                        mask: `url(/beyond-binary/partners/${t.name.toLowerCase()}.png) center / contain no-repeat`,
-                      }}
-                    />
+                  <div key={i} className={`fill-sm relative h-full w-[96px] shrink-0 rounded-[6px] ${t.fill} max-md:w-[26px]`}>
+                    <span className="absolute inset-x-3 inset-y-0 max-md:hidden">
+                      <ToolLogo name={t.name} />
+                    </span>
                   </div>
                 ))}
               </motion.div>

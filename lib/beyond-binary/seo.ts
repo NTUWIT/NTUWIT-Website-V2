@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AWARDS_PATH, EVENT_START, TIMELINE_PATH, email, faq, partners, socials, summary } from "@/lib/beyond-binary/data";
+import { AWARDS_PATH, EVENT_START, PRIVACY_PATH, RULES_PATH, TIMELINE_PATH, email, faq, partners, socials, summary } from "@/lib/beyond-binary/data";
 
 /**
  * Everything search engines and AI answer engines read about Beyond Binary 2027:
@@ -48,16 +48,17 @@ const EVENT_ID = `${PAGE_URL}#event`;
 const SPONSOR_URLS: Record<string, string> = {
   "Jane Street": "https://www.janestreet.com",
   Marvell: "https://www.marvell.com",
+  "Virtu Financial": "https://www.virtu.com",
   Google: "https://about.google",
   Microsoft: "https://www.microsoft.com",
   Squarepoint: "https://www.squarepoint-capital.com",
-  IMDA: "https://www.imda.gov.sg",
   Lovable: "https://lovable.dev",
   Notion: "https://www.notion.com",
   ElevenLabs: "https://elevenlabs.io",
   n8n: "https://n8n.io",
   Mobbin: "https://mobbin.com",
   Momen: "https://momen.app",
+  Agora: "https://www.agora.io",
 };
 
 const day = (d: number) => `2027-02-${String(d).padStart(2, "0")}`;
@@ -200,7 +201,21 @@ export const SUBPAGES = {
     name: "Timeline",
     title: "Timeline: Beyond Binary 2027, 9 to 13 February",
     description:
-      "The Beyond Binary 2027 timeline, day by day: the Opening Ceremony, workshops with Momen, Marvell, Google and Microsoft, the Round 1 deadline, the finals and the prize presentation at NTU Singapore.",
+      "The Beyond Binary 2027 timeline, day by day: the Opening Ceremony, workshops with Marvell, Momen, Google and Microsoft, the Round 1 deadline, the finals and the prize presentation at NTU Singapore.",
+  },
+  privacy: {
+    path: PRIVACY_PATH,
+    name: "Privacy",
+    title: "Privacy and Cookies: Beyond Binary 2027",
+    description:
+      "How NTU Women in Tech looks after your personal data on Beyond Binary participant matching: what we collect, why, who can see it, how long we keep it, and the cookies we use.",
+  },
+  rules: {
+    path: RULES_PATH,
+    name: "Rules",
+    title: "Community Rules and Safety: Beyond Binary 2027",
+    description:
+      "The rules for Beyond Binary participant matching, how to report somebody, what the organisers do about it, and where to get help in Singapore.",
   },
   awards: {
     path: AWARDS_PATH,

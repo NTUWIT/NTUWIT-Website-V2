@@ -2,7 +2,7 @@ import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
 /**
- * Beyond Binary 2027 (/beyond-binary, its timeline and its awards) ships with a strict, per-request CSP
+ * Beyond Binary 2027 (/beyond-binary, its timeline, awards, privacy notice and rules) ships with a strict, per-request CSP
  * nonce. Inline <script>/<style> must carry it (Next adds it to its own scripts;
  * the page's token <style> and JSON-LD read it from x-nonce). style-src-attr stays
  * open so GSAP / Framer Motion inline transforms work. In dev, HMR injects
@@ -40,7 +40,7 @@ function beyondBinaryCsp(request: NextRequest) {
 }
 
 /** Public Beyond Binary pages. /beyond-binary/match needs sign-in, so it is not listed. */
-const BEYOND_BINARY_PAGES = new Set(['/beyond-binary', '/beyond-binary/timeline', '/beyond-binary/awards']);
+const BEYOND_BINARY_PAGES = new Set(['/beyond-binary', '/beyond-binary/timeline', '/beyond-binary/awards', '/beyond-binary/privacy', '/beyond-binary/rules']);
 
 const clerk = clerkMiddleware();
 

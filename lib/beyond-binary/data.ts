@@ -16,6 +16,9 @@ export const HOME_PATH = "/beyond-binary";
 export const TIMELINE_PATH = "/beyond-binary/timeline";
 export const AWARDS_PATH = "/beyond-binary/awards";
 
+export const PRIVACY_PATH = "/beyond-binary/privacy";
+export const RULES_PATH = "/beyond-binary/rules";
+
 /** "#..." entries are sections of the event page; the rest are pages of their own. */
 export const nav = [
   { label: "Home", href: "#top" },
@@ -34,7 +37,7 @@ export const TELEGRAM = "https://t.me/ntu_women_in_tech";
  */
 export const REGISTER_URL =
   "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=SJPOFSq-K0aPwOF2WpsgSujmEZQvx-1NstWfk-jSZrdUOVZQTk1UWEtVUkNHUlZOMloxWDdFRjhBNC4u";
-/** Participant matching (shows "coming soon" until MATCH_OPEN=true). */
+/** Participant matching. */
 export const TEAMMATE_URL = "/beyond-binary/match";
 
 export const socials = [
@@ -52,7 +55,7 @@ export const summary = {
   tag: "The techathon",
   lead: "Beyond Binary is NTU Women in Tech’s flagship techathon.",
   body: " Over five days in February, teams of three to five take on problem statements set by industry partners, join workshops led by people working in tech, and compete for SGD 18,000 in cash prizes.",
-  body2: "It is open to university students of every gender and every degree, and every team includes at least one woman. You do not need to study computing, and you do not need to have done a hackathon before.",
+  body2: "It is open to university students of every gender and every degree, and every team includes at least one woman. You do not need to study computing, and you do not need to have done a hackathon before. Students in Singapore join us in person, and participants based anywhere else can take part remotely.",
 };
 
 /** Floating window (bottom-left): partner tools every participant gets. */
@@ -218,37 +221,44 @@ export const ways = {
 /** 2027 partners only. */
 export const partners = {
   heading: ["Made possible by", "our partners"] as [string, string],
-  /** logo = file in /public/beyond-binary/partners, ratio = its width / height */
+  /**
+   * logo = file in /public/beyond-binary/partners, ratio = its width / height.
+   * Each file is the partner's own approved artwork in its own colours, so swap the file
+   * rather than recolouring it.
+   */
   tiers: [
     {
-      tier: "Platinum",
-      scale: 1.35,
+      tier: "Platinum partners",
       logos: [
-        { name: "Jane Street", logo: "jane-street", ratio: 2.707 },
-        { name: "Marvell", logo: "marvell", ratio: 3.429 },
+        { name: "Jane Street", logo: "jane-street", ratio: 3.844 },
+        { name: "Marvell", logo: "marvell", ratio: 3.487 },
+        { name: "Virtu Financial", logo: "virtu", ratio: 3.175 },
       ],
     },
     {
       tier: "Gold partners",
-      scale: 1.1,
       logos: [
-        { name: "Google", logo: "google", ratio: 3.043 },
-        { name: "Microsoft", logo: "microsoft", ratio: 4.671 },
-        { name: "Squarepoint", logo: "squarepoint", ratio: 4.207 },
-        { name: "IMDA", logo: "imda", ratio: 3.957 },
-        { name: "Lovable", logo: "lovable", ratio: 5.886 },
+        { name: "Google", logo: "google", ratio: 3.181 },
+        { name: "Microsoft", logo: "microsoft", ratio: 4.696 },
+        { name: "Squarepoint", logo: "squarepoint", ratio: 4.206 },
+        { name: "Lovable", logo: "lovable", ratio: 5.5 },
       ],
     },
     {
-      tier: "Silver & tool partners",
-      scale: 0.9,
+      tier: "Silver partners",
       logos: [
-        { name: "Notion", logo: "notion", ratio: 0.96 },
+        { name: "Notion", logo: "notion", ratio: 0.956 },
         { name: "POWERS", logo: "powers", ratio: 4.471 },
-        { name: "ElevenLabs", logo: "elevenlabs", ratio: 7.693 },
-        { name: "n8n", logo: "n8n", ratio: 3.586 },
-        { name: "Mobbin", logo: "mobbin", ratio: 2.171, withName: true },
-        { name: "Momen", logo: "momen", ratio: 5.286 },
+      ],
+    },
+    {
+      tier: "Tool partners",
+      logos: [
+        { name: "n8n", logo: "n8n", ratio: 5 },
+        { name: "Momen", logo: "momen", ratio: 5.281 },
+        { name: "Mobbin", logo: "mobbin", ratio: 4.681 },
+        { name: "ElevenLabs", logo: "elevenlabs", ratio: 7.713 },
+        { name: "Agora", logo: "agora", ratio: 2.913 },
       ],
     },
   ],
@@ -296,6 +306,10 @@ export const faq = {
       a: "University students of every gender and every degree can take part, from NTU and from other universities. Teams have three to five members, and every team includes at least one woman.",
     },
     {
+      q: "Can I take part if I am not in Singapore?",
+      a: "Yes. International participants, and anyone who is not based in Singapore, can take part remotely. Students who are based in Singapore need to be physically present.",
+    },
+    {
       q: "Do I need to know how to code?",
       a: "No. The Ideathon track is designed for students who want to compete on research, design and the strength of an idea, with no code required. The Hackathon track is for students who want to design and demo a working prototype.",
     },
@@ -324,19 +338,19 @@ export const timeline = {
   intro:
     "Beyond Binary 2027 runs from Tuesday 9 to Saturday 13 February. You will meet our partners, learn from people working in tech, and finish the week with an idea you are proud to present.",
   note: "Exact times and rooms will be shared with registered teams closer to the event.",
+  joining: {
+    heading: ["Joining us from", "near or far"] as [string, string],
+    items: [
+      { title: "Studying in Singapore", text: "We would love to have you with us in person. If you are studying in Singapore, you need to be physically present to take part." },
+      { title: "Studying anywhere else", text: "You can take part remotely from wherever you are. International participants, and anyone who is not based in Singapore, can submit their work and join the week online." },
+    ],
+  },
   days: [
     {
       date: 9,
       weekday: "Tuesday",
       title: "Opening night.",
       sessions: [
-        {
-          title: "Momen workshop",
-          track: "Both tracks",
-          when: "Morning",
-          where: "Online",
-          text: "See how an AI-powered app comes together without writing code, in a session led by Momen.",
-        },
         {
           title: "Opening Ceremony",
           track: "Both tracks",
@@ -370,6 +384,12 @@ export const timeline = {
       weekday: "Thursday",
       title: "Learn, then submit.",
       sessions: [
+        {
+          title: "Momen workshop",
+          track: "Both tracks",
+          where: "Online",
+          text: "See how an AI-powered app comes together without writing code, in a session led by Momen.",
+        },
         {
           title: "Google workshop",
           track: "Hackathon",

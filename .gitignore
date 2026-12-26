@@ -54,3 +54,5 @@ PLAN.md
 DESIGN.md
 PRODUCT.md
 ADMIN-GUIDE.md
+# embedding model for participant matching, fetched by `yarn model`
+/models/

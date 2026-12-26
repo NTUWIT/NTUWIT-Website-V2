@@ -1,59 +1,55 @@
 import type { Metadata } from "next";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { SignIn } from "@clerk/nextjs";
 
-import { Agent } from "@/components/beyond-binary/match/Agent";
 import { ComingSoon } from "@/components/beyond-binary/match/ComingSoon";
-import { getProfile, isMatchOpen, type ProfileInput } from "@/lib/match";
+import { Matcher } from "@/components/beyond-binary/match/Matcher";
+import { Paused } from "@/components/beyond-binary/match/Paused";
+import { SignInScreen } from "@/components/beyond-binary/match/SignInScreen";
+import { CONSENT_VERSION, EMPTY_PROFILE, type ProfileInput } from "@/lib/beyond-binary/match/schema";
+import { getProfile, isBanned, isDatabaseSet, isMatchOpen, isMatchOver } from "@/lib/match";
 
 export const metadata: Metadata = {
-  title: "find and be found | Beyond Binary",
+  title: "Find your people | Beyond Binary 2027",
   robots: { index: false, follow: false },
 };
 
-export default async function MatchPage() {
+// Saving and searching run the embedding model, which needs a moment to load on a cold start.
+export const maxDuration = 30;
+
+export default async function MatchPage({ searchParams }: { searchParams: Promise<{ person?: string | string[] }> }) {
   // Shut means shut: no sign-in, no profile read, nothing but this screen.
-  if (!isMatchOpen()) return <ComingSoon />;
-
-  const { userId } = await auth();
-
-  if (!userId) {
-    return (
-      <main className="grid h-dvh place-items-center overflow-hidden bg-night px-4">
-        <SignIn
-          routing="hash"
-          forceRedirectUrl="/beyond-binary/match"
-          appearance={{ variables: { colorPrimary: "#EE4A5E", fontFamily: '"Figtree Variable", sans-serif' } }}
-        />
-      </main>
+  if (isMatchOver()) return <ComingSoon lines={["Matching has closed.", "Thank you for", "finding each other."]} note="see you next year" />;
+  if (!isMatchOpen()) return <ComingSoon lines={["Matching is taking", "a short break."]} note="back soon" />;
+  if (!isDatabaseSet()) {
+    console.warn("match: MATCH_DATABASE_URL is not set, so matching cannot run. See .env.example.");
+    return process.env.NODE_ENV === "production" ? (
+      <ComingSoon lines={["Matching is taking", "a short break."]} note="back soon" />
+    ) : (
+      <ComingSoon lines={["Almost there. Add", "MATCH_DATABASE_URL", "to your .env file."]} note="then restart yarn dev. .env.example explains where to find it" />
     );
   }
 
-  const saved = await getProfile(userId);
-  const user = saved ? null : await currentUser();
-  const profile: ProfileInput = saved
-    ? {
-        name: saved.name,
-        headline: saved.headline,
-        bio: saved.bio,
-        building: saved.building,
-        lookingFor: saved.lookingFor,
-        skills: saved.skills,
-        location: saved.location,
-        links: saved.links,
-        listed: saved.listed,
-      }
-    : {
-        name: user?.fullName || user?.username || "",
-        headline: "",
-        bio: "",
-        building: "",
-        lookingFor: "",
-        skills: [],
-        location: "",
-        links: [],
-        listed: true,
-      };
+  const { person } = await searchParams;
+  const personId = typeof person === "string" && person.length <= 64 ? person : null;
+  const { userId } = await auth();
+  if (!userId) return <SignInScreen personId={personId} />;
 
-  return <Agent initialProfile={profile} hasProfile={Boolean(saved)} imageUrl={saved?.imageUrl ?? user?.imageUrl ?? null} />;
+  const [banned, saved, user] = await Promise.all([isBanned(userId), getProfile(userId), currentUser()]);
+  if (banned) return <Paused />;
+  // Pick fields by name, so nothing else from the row can reach the browser.
+  const profile = Object.fromEntries(
+    Object.entries(EMPTY_PROFILE).map(([k, empty]) => [k, saved?.[k as keyof ProfileInput] ?? empty]),
+  ) as ProfileInput;
+  if (!saved) profile.name = (user?.firstName || user?.username || "").slice(0, 40);
+
+  return (
+    <Matcher
+      userId={userId}
+      initialProfile={profile}
+      hasProfile={Boolean(saved)}
+      consented={saved?.consentVersion === CONSENT_VERSION}
+      imageUrl={user?.hasImage ? user.imageUrl : null}
+      personId={personId}
+    />
+  );
 }

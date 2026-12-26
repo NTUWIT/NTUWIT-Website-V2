@@ -199,6 +199,7 @@ function DayPanel({ d, state }: { d: Day; state: "on" | "past" | "next" }) {
               "flex-1 border-l border-white/25 pl-5 pr-6 transition-transform duration-[900ms] ease-out-cubic",
               on ? "translate-y-0" : "translate-y-8",
               d.sessions.length === 1 && "max-w-[50%]",
+              d.sessions.length > 3 && "pl-4 pr-4",
             )}
             style={{ transitionDelay: on ? `${150 + i * 90}ms` : "0ms" }}
           >
@@ -298,6 +299,24 @@ export function Timeline() {
               <span className="self-start rounded-pill bg-tag px-4 py-3 text-tiny">{s.when}</span>
               <h3 className="mt-auto pt-10 text-p0 font-normal leading-[1.1] tracking-[-0.01em] max-md:pt-6">{s.title}</h3>
               <p className="mt-3 max-w-[340px] text-p4 leading-[1.35] text-muted">{s.text}</p>
+            </div>
+          ))}
+        </InView>
+      </section>
+
+      <section aria-labelledby="joining" className="mt-huge px-3 max-md:mt-huge-m">
+        <InView className="grid grid-cols-[minmax(0,1.25fr)_repeat(2,minmax(0,1fr))] border-y border-tag max-md:grid-cols-1">
+          <div id="joining" className="px-6 py-10 max-md:px-3 max-md:py-8">
+            <Scramble
+              as="h2"
+              lines={[[timeline.joining.heading[0]], [{ text: timeline.joining.heading[1], className: "uline" }]]}
+              className="text-h4 font-normal leading-[1] tracking-[-0.02em] max-md:text-h4-m"
+            />
+          </div>
+          {timeline.joining.items.map((s, i) => (
+            <div key={s.title} className={`u-anim -d${i + 1} flex min-h-[260px] flex-col border-l border-tag px-6 py-10 max-md:min-h-0 max-md:border-l-0 max-md:border-t max-md:px-3 max-md:py-7`}>
+              <h3 className="text-p0 font-normal leading-[1.1] tracking-[-0.01em]">{s.title}</h3>
+              <p className="mt-auto max-w-[360px] pt-8 text-p4 leading-[1.35] text-muted max-md:pt-3">{s.text}</p>
             </div>
           ))}
         </InView>

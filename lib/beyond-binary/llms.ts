@@ -5,13 +5,14 @@ const clean = (s: string) => s.replace(/’/g, "'").trim();
 
 /** The Beyond Binary page as plain Markdown, for AI answer engines and LLM crawlers. */
 export function beyondBinaryMarkdown() {
-  const tiers = partners.tiers.map((t) => `- ${t.tier === "Platinum" ? "Platinum partners" : t.tier}: ${t.logos.map((l) => l.name).join(", ")}`);
+  const tiers = partners.tiers.map((t) => `- ${t.tier}: ${t.logos.map((l) => l.name).join(", ")}`);
   return `# Beyond Binary 2027
 
 > ${DESCRIPTION}
 
 - Dates: Tuesday 9 to Saturday 13 February 2027
 - Location: Nanyang Technological University (NTU), 50 Nanyang Avenue, Singapore 639798, with some rounds online
+- Attendance: students based in Singapore need to be physically present; international participants and anyone not based in Singapore can take part remotely
 - Organiser: NTU Women in Tech (${SITE_URL})
 - Tracks: Hackathon (design and demo a working prototype) and Ideathon (research and pitch an idea, no code needed), two problem statements each
 - Prizes: SGD 18,000 in cash. Each of the four problem statements has a champion (SGD 3,000) and a runner-up (SGD 1,500), plus special awards from partners

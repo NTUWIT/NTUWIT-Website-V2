@@ -93,7 +93,8 @@ const UTILITIES = ["bg", "text", "border", "divide", "ring", "fill", "stroke"];
 const crossings: string[] = [];
 
 for (const file of [...walk("components/ide"), ...walk("components/admin"), ...walk("app")]) {
-  if (file.includes("(site)") || file.includes("components/site")) continue;
+  // Beyond Binary compiles its own Tailwind, with its own names.
+  if (file.includes("(site)") || file.includes("components/site") || file.includes("(beyond-binary)")) continue;
   // A file that opts into the marketing scope is a marketing surface wherever
   // it happens to live: the shared 404 is rendered inside `.wit-site`.
   const scoped = readFileSync(file, "utf8");

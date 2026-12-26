@@ -290,6 +290,9 @@
     .marquee-track {
       animation: none;
     }
+    .marquee {
+      overflow-x: auto;
+    }
   }
 
   /* NTU Women in Tech logo, drawn in currentColor so it adapts like the text */
@@ -373,6 +376,100 @@
   @keyframes bb-flow {
     to {
       stroke-dashoffset: -22;
+    }
+  }
+
+  /* ---------- Matching: the chat ---------- */
+  .match-sky {
+    background:
+      radial-gradient(70% 42% at 50% 108%, rgba(238, 74, 94, 0.6) 0%, rgba(238, 74, 94, 0) 100%),
+      radial-gradient(50% 40% at 88% 0%, rgba(107, 28, 82, 0.75) 0%, rgba(107, 28, 82, 0) 100%),
+      radial-gradient(46% 38% at 6% 12%, rgba(70, 92, 190, 0.35) 0%, rgba(70, 92, 190, 0) 100%),
+      #080B1F;
+  }
+  /* Messages dissolve under the header and above the composer instead of being cut off. */
+  .chat-fade {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  }
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* A sheet from the side, on a native <dialog>. */
+  .drawer {
+    --away: calc(100% + 24px);
+    position: fixed;
+    inset: 12px 12px 12px auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: min(480px, calc(100vw - 24px));
+    height: auto;
+    max-width: none;
+    max-height: none;
+    transform: translateX(var(--away));
+    transition: transform 0.6s var(--ease-out-cubic, cubic-bezier(0.215, 0.61, 0.355, 1)), display 0.6s allow-discrete, overlay 0.6s allow-discrete;
+  }
+  .drawer-left {
+    --away: calc(-100% - 24px);
+    inset: 12px auto 12px 12px;
+    width: min(320px, calc(100vw - 24px));
+  }
+  .drawer[open] {
+    transform: none;
+  }
+  .drawer::backdrop {
+    background: rgba(8, 11, 31, 0.62);
+    opacity: 0;
+    transition: opacity 0.6s ease, display 0.6s allow-discrete, overlay 0.6s allow-discrete;
+  }
+  .drawer[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(var(--away));
+    }
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 699px) {
+    .drawer {
+      inset: 6px;
+      width: auto;
+    }
+    .drawer-left {
+      inset: 6px auto 6px 6px;
+      width: min(320px, calc(100vw - 48px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer::backdrop {
+      transition-duration: 0.01s;
+    }
+  }
+  .typing-dot {
+    animation: bb-typing 1s ease-in-out infinite alternate;
+  }
+  @keyframes bb-typing {
+    from {
+      opacity: 0.25;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+  .star-think {
+    animation: bb-star 2.4s var(--ease-in-out) infinite;
+  }
+  @keyframes bb-star {
+    to {
+      transform: translateY(-1px) rotate(120deg);
     }
   }
 

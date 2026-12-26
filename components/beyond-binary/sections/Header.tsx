@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { nav, socials } from "@/lib/beyond-binary/data";
+import { nav, REGISTER_URL, socials } from "@/lib/beyond-binary/data";
 import { navHref, useUI } from "@/components/beyond-binary/providers/UIProvider";
 import { Logo, Star } from "@/components/beyond-binary/ui/Logo";
+import { Icon } from "@/components/beyond-binary/ui/Icons";
 import { Roll } from "@/components/beyond-binary/ui/Roll";
 import { ArrowRight, ArrowUpRight, HoverArrow } from "@/components/beyond-binary/ui/Button";
 import { cn } from "@/lib/beyond-binary/cn";
@@ -133,6 +134,7 @@ export function Header() {
             type="button"
             aria-expanded={menuOpen}
             aria-controls="site-menu"
+            aria-label={menuOpen ? "Close menu" : "Menu"}
             onClick={() => setMenuOpen((v) => !v)}
             className={cn(
               "group relative flex h-[47px] min-w-[105px] items-center justify-center overflow-hidden rounded-btn px-8 text-p4 text-white transition-colors duration-500 ease-out-cubic max-md:h-[42px] max-md:min-w-[86px] max-md:px-5 max-md:text-[15px]",
@@ -149,8 +151,8 @@ export function Header() {
                 <span className="block">
                   <Roll text="Menu" />
                 </span>
-                <span className="block">
-                  <Roll text="Close" />
+                <span className="grid h-[1.05em] place-items-center">
+                  <Icon name="close" className="h-[18px] w-[18px]" />
                 </span>
               </span>
             </span>
@@ -201,13 +203,21 @@ export function Header() {
                 <a href="/" className="mt-3 block text-[12px] font-medium text-white/70 hover:text-white max-md:text-[14px] max-md:text-white/85">
                   Visit NTU Women in Tech
                 </a>
+                <a
+                  href={REGISTER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-4 flex h-[50px] w-full items-center justify-center rounded-btn bg-pink-deep text-p4 text-white transition-colors duration-500 hover:bg-pink max-md:mt-5 max-md:h-[56px] max-md:bg-night"
+                >
+                  <Roll text="Register Now" />
+                  <HoverArrow />
+                </a>
                 <button
                   type="button"
                   onClick={() => openModal("mail")}
-                  className="group mt-3 flex h-[47px] w-full items-center justify-center rounded-btn bg-pink text-p4 text-white transition-colors duration-500 hover:bg-pink-deep max-md:mt-5 max-md:h-[52px] max-md:bg-night"
+                  className="group mt-[6px] flex h-[47px] w-full items-center justify-center rounded-btn border border-white/30 text-p4 text-white transition-colors duration-500 hover:border-white max-md:h-[52px]"
                 >
                   <Roll text="Contact us" />
-                  <HoverArrow />
                 </button>
               </motion.nav>
             )}
