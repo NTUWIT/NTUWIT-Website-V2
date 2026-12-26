@@ -84,15 +84,15 @@ export function ReceiptButton({ name, text }: { name: string; text: string }) {
   );
 }
 
-/** Tests the Telegram alert, or sends one again for a report that was missed. */
-export function AlertButton({ reportId }: { reportId?: string }) {
+/** Sends the Telegram alert again for a report that was missed. */
+export function AlertButton({ reportId }: { reportId: string }) {
   const { busy, error, act } = useAction();
   const [sent, setSent] = useState(false);
   return (
     <span className="flex flex-wrap items-center gap-3">
       <SecondaryButton disabled={busy} onClick={() => act(() => sendAlert(reportId), () => setSent(true))}>
         {busy && <Spinner />}
-        {sent ? "Sent" : reportId ? "Send alert again" : "Test Telegram alert"}
+        {sent ? "Sent" : "Send alert again"}
       </SecondaryButton>
       {error && <span role="alert" className="text-xs text-ide-fail">{error}</span>}
     </span>

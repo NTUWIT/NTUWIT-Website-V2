@@ -6,7 +6,6 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { banUser, closeReport, getReport, notifyOrganisers, record, unbanUser } from "@/lib/match-reports";
 import { withinLimit } from "@/lib/ratelimit";
-import { tellOrganisers } from "@/lib/telegram";
 
 /** Like every admin action, these check the role themselves: the page's guard does not cover them. */
 
@@ -58,8 +57,8 @@ export async function finishReport(reportId: string, outcome: string) {
   });
 }
 
-/** Sends a report's Telegram alert again, or a test message when no report is given, and says exactly what went wrong. */
-export async function sendAlert(reportId?: string): Promise<Result> {
+/** Sends a report's Telegram alert again, and says exactly what went wrong if it cannot. */
+export async function sendAlert(reportId: string): Promise<Result> {
   let admin: string;
   try {
     admin = await requireAdmin();
@@ -67,11 +66,6 @@ export async function sendAlert(reportId?: string): Promise<Result> {
     return { ok: false, error: "You are not signed in as an admin." };
   }
   if (!(await withinLimit("report", admin))) return { ok: false, error: "One moment, then try again." };
-  if (reportId === undefined)
-    return tellOrganisers("Test from the Beyond Binary console. Report alerts will arrive here.").then(
-      () => ({ ok: true }) as const,
-      (e: Error) => ({ ok: false, error: e.message }) as const,
-    );
   const r = typeof reportId === "string" && reportId.length <= 64 ? await getReport(reportId) : null;
   if (!r) return { ok: false, error: "That report no longer exists." };
   const alert = await notifyOrganisers(r.id, r.reason);

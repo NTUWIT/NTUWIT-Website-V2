@@ -1,7 +1,6 @@
 import { adminOnly } from "@/lib/auth";
 import Link from "next/link";
 
-import { AlertButton } from "@/components/admin/matching/Controls";
 import { When } from "@/components/admin/matching/When";
 import { Mark, Panel } from "@/components/ide/primitives";
 import { REPORT_REASONS } from "@/lib/beyond-binary/match/schema";
@@ -19,10 +18,7 @@ export default async function ReportsPage() {
   if (!isDatabaseSet()) return null;
   const reports = await listReports();
   return (
-    <div className="flex flex-col gap-4">
-      <AlertButton />
-      {reports.length ? <List reports={reports} /> : <Panel className="px-5 py-12 text-center text-sm text-ide-ink-3">No reports.</Panel>}
-    </div>
+    reports.length ? <List reports={reports} /> : <Panel className="px-5 py-12 text-center text-sm text-ide-ink-3">No reports.</Panel>
   );
 }
 
