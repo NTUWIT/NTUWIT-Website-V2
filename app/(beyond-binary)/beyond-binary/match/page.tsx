@@ -7,6 +7,7 @@ import { Paused } from "@/components/beyond-binary/match/Paused";
 import { SignInScreen } from "@/components/beyond-binary/match/SignInScreen";
 import { CONSENT_VERSION, EMPTY_PROFILE, type ProfileInput } from "@/lib/beyond-binary/match/schema";
 import { admit, emailKey, getProfile, isDatabaseSet, isMatchOpen, isMatchOver, isShut, setStaff } from "@/lib/match";
+import { syncStaff } from "@/lib/match-staff";
 
 export const metadata: Metadata = {
   title: "Find your people | Beyond Binary 2027",
@@ -39,7 +40,7 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
   // Also catches a new account made with an address the organisers have blocked before.
   if (address ? !(await admit(userId, emailKey(address))) : await isShut(userId)) return <Paused />;
   const staff = user?.publicMetadata?.role === "admin";
-  await setStaff(userId, staff);
+  await Promise.all([setStaff(userId, staff), syncStaff()]);
   // Pick fields by name, so nothing else from the row can reach the browser.
   const profile = Object.fromEntries(
     Object.entries(EMPTY_PROFILE).map(([k, empty]) => [k, saved?.[k as keyof ProfileInput] ?? empty]),

@@ -33,6 +33,7 @@ import {
   streamServer,
 } from "@/lib/match";
 import { chatPeople, ensureChannelType, messagesLeft, sendMessage, setBlock } from "@/lib/match-chat";
+import { checkStaff } from "@/lib/match-staff";
 import { fileReport, notifyOrganisers } from "@/lib/match-reports";
 import { withinLimit, type LimitName } from "@/lib/ratelimit";
 
@@ -276,6 +277,8 @@ export async function sendChat(raw: unknown): Promise<{ channelId: string; left:
   const input = messageInput.safeParse(raw);
   if (!input.success || input.data.to === userId) return { error: "invalid" };
   try {
+    // Puts the answer where sendMessage looks for it.
+    await Promise.all([checkStaff(userId), checkStaff(input.data.to)]);
     return await sendMessage(userId, input.data.to, input.data.text);
   } catch (e) {
     return oops(e);
