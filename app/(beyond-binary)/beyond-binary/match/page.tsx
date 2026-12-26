@@ -6,7 +6,7 @@ import { Matcher } from "@/components/beyond-binary/match/Matcher";
 import { Paused } from "@/components/beyond-binary/match/Paused";
 import { SignInScreen } from "@/components/beyond-binary/match/SignInScreen";
 import { CONSENT_VERSION, EMPTY_PROFILE, type ProfileInput } from "@/lib/beyond-binary/match/schema";
-import { admit, emailKey, getProfile, isDatabaseSet, isMatchOpen, isMatchOver, isShut } from "@/lib/match";
+import { admit, emailKey, getProfile, isDatabaseSet, isMatchOpen, isMatchOver, isShut, setStaff } from "@/lib/match";
 
 export const metadata: Metadata = {
   title: "Find your people | Beyond Binary 2027",
@@ -38,6 +38,8 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
   const address = user?.primaryEmailAddress?.emailAddress;
   // Also catches a new account made with an address the organisers have blocked before.
   if (address ? !(await admit(userId, emailKey(address))) : await isShut(userId)) return <Paused />;
+  const staff = user?.publicMetadata?.role === "admin";
+  await setStaff(userId, staff);
   // Pick fields by name, so nothing else from the row can reach the browser.
   const profile = Object.fromEntries(
     Object.entries(EMPTY_PROFILE).map(([k, empty]) => [k, saved?.[k as keyof ProfileInput] ?? empty]),
@@ -47,6 +49,7 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
   return (
     <Matcher
       userId={userId}
+      staff={staff}
       initialProfile={profile}
       hasProfile={Boolean(saved)}
       consented={saved?.consentVersion === CONSENT_VERSION}

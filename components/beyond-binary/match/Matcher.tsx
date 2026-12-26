@@ -39,6 +39,8 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Props = {
   userId: string;
+  /** An organiser. They can look around, but have no profile or messages, and participants never see them. */
+  staff: boolean;
   initialProfile: ProfileInput;
   hasProfile: boolean;
   consented: boolean;
@@ -47,13 +49,13 @@ type Props = {
   personId: string | null;
 };
 
-export function Matcher({ userId, initialProfile, hasProfile, consented, imageUrl, personId }: Props) {
-  const [saved, setSaved] = useState(hasProfile && consented);
-  const [name, setName] = useState(hasProfile ? initialProfile.name : "");
+export function Matcher({ userId, staff, initialProfile, hasProfile, consented, imageUrl, personId }: Props) {
+  const [saved, setSaved] = useState(staff || (hasProfile && consented));
+  const [name, setName] = useState(hasProfile || staff ? initialProfile.name : "");
   const [photo, setPhoto] = useState(imageUrl);
   // `panel` stays put while the drawer slides away, so it never empties on its way out.
-  const [panel, setPanel] = useState<Panel>({ kind: "profile" });
-  const [open, setOpen] = useState(!(hasProfile && consented) && !personId);
+  const [panel, setPanel] = useState<Panel>({ kind: staff ? "settings" : "profile" });
+  const [open, setOpen] = useState(!staff && !(hasProfile && consented) && !personId);
   const [chatOpen, setChatOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [people, setPeople] = useState<PublicProfile[] | null>(null);
@@ -89,11 +91,11 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
 
   useEffect(() => {
     void browsePeople().then(setPeople);
-    void unreadCount().then(setUnread);
+    if (!staff) void unreadCount().then(setUnread);
     if (!personId) return;
     window.history.replaceState(null, "", TEAMMATE_URL);
     void openPerson(personId).then((r) => ("error" in r ? setNotice(ERRORS[r.error]) : show({ kind: "person", person: r })));
-  }, [personId]);
+  }, [personId, staff]);
 
   // A closed inbox must let go of its connection, once the drawer has finished sliding away.
   useEffect(() => {
@@ -186,6 +188,7 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
     view: open && panel.kind === "inbox" ? ("inbox" as const) : (current ?? ("discover" as const)),
     searches: searches.map((s) => ({ id: s.id, title: describe(s.query) })),
     unread,
+    staff,
     me: { id: userId, name, photo },
     onDiscover: () => go(null),
     onInbox: () => show({ kind: "inbox", person: null }),
@@ -201,14 +204,20 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
         <Sidebar {...sidebar} />
       </aside>
 
-      <main className="match-sky relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-box text-white">
+      <main className={cn("match-sky relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-box text-white", staff && "border-[3px] border-peach")}>
+        {staff && (
+          <p className="flex shrink-0 items-center justify-center gap-2 bg-peach px-3 pb-2 pt-[5px] text-[14px] leading-none text-ink">
+            <Icon name="shield" className="h-4 w-4" />
+            Organiser view
+          </p>
+        )}
         <header className="flex shrink-0 items-center justify-between gap-2 p-3 pb-1 md:hidden">
           <a href={HOME_PATH} aria-label="Beyond Binary 2027, home" className="grid h-[42px] w-[46px] place-items-center rounded-btn bg-pink">
             <Star className="h-[18px] translate-y-[-1px]" />
           </a>
           <div className="flex items-center gap-[3px]">
             {current !== null && <Bar onClick={() => go(null)}>Discover</Bar>}
-            <Bar onClick={sidebar.onInbox}>{unread ? `Inbox (${unread > 99 ? "99+" : unread})` : "Inbox"}</Bar>
+            {!staff && <Bar onClick={sidebar.onInbox}>{unread ? `Inbox (${unread > 99 ? "99+" : unread})` : "Inbox"}</Bar>}
             <Bar onClick={() => setMenu(true)}>Menu</Bar>
           </div>
         </header>
@@ -234,7 +243,7 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
                     ) : (
                       <Said>
                         {"matches" in m && m.matches.length > 0 ? (
-                          <Answer m={m} onOpen={(match) => show({ kind: "person", person: match.person, match })} onMessage={(person) => show({ kind: "inbox", person })} />
+                          <Answer m={m} onOpen={(match) => show({ kind: "person", person: match.person, match })} onMessage={staff ? undefined : (person) => show({ kind: "inbox", person })} />
                         ) : (
                           <p className="max-w-[620px] pt-[5px] text-p4 leading-[1.5] text-white/85">{m.text}</p>
                         )}
@@ -297,7 +306,7 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
         onClose={() => setOpen(false)}
         label={panel.kind === "profile" ? "Your profile" : panel.kind === "settings" ? "Settings" : panel.kind === "inbox" ? "Messages" : panel.person.name}
       >
-        <div className={cn("min-h-0 flex-1 flex-col", panel.kind === "profile" ? "flex" : "hidden")}>
+        {!staff && <div className={cn("min-h-0 flex-1 flex-col", panel.kind === "profile" ? "flex" : "hidden")}>
           <ProfilePanel
             onClose={() => setOpen(false)}
             userId={userId}
@@ -311,12 +320,13 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
               setNotice("");
             }}
           />
-        </div>
-        {panel.kind === "settings" && open && <SettingsPanel userId={userId} hasProfile={hasProfile || saved} onClose={() => setOpen(false)} />}
+        </div>}
+        {panel.kind === "settings" && open && <SettingsPanel userId={userId} staff={staff} hasProfile={hasProfile || (saved && !staff)} onClose={() => setOpen(false)} />}
         {panel.kind === "person" && (
           <PersonDetail
             key={panel.person.userId}
             person={panel.person}
+            staff={staff}
             match={panel.match}
             onClose={() => setOpen(false)}
             onMessage={() => show({ kind: "inbox", person: panel.person })}
@@ -342,13 +352,13 @@ export function Matcher({ userId, initialProfile, hasProfile, consented, imageUr
 }
 
 /** One line, then the people. */
-function Answer({ m, onOpen, onMessage }: { m: Extract<Msg, { matches: Match[] }>; onOpen: (m: Match) => void; onMessage: (p: PublicProfile) => void }) {
+function Answer({ m, onOpen, onMessage }: { m: Extract<Msg, { matches: Match[] }>; onOpen: (m: Match) => void; onMessage?: (p: PublicProfile) => void }) {
   return (
     <>
       <p className="pt-[5px] text-p4 leading-[1.5] text-white/85">{m.text}</p>
       <div className="mt-5 grid grid-cols-1 gap-2 @[620px]:grid-cols-3">
         {m.matches.map((x) => (
-          <PersonCard key={x.person.userId} match={x} onOpen={() => onOpen(x)} onMessage={() => onMessage(x.person)} />
+          <PersonCard key={x.person.userId} match={x} onOpen={() => onOpen(x)} onMessage={onMessage && (() => onMessage(x.person))} />
         ))}
       </div>
     </>

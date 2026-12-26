@@ -7,7 +7,7 @@ import { vector } from "@electric-sql/pglite-pgvector";
 import { StreamChat } from "stream-chat";
 
 import { EMPTY_PROFILE, MESSAGES_PER_DAY, MESSAGE_MAX, messageInput } from "@/lib/beyond-binary/match/schema";
-import { admit, browse, deleteExpired, deleteProfile, emailKey, findPeople, getPerson, getProfile, isBanned, isShut, saveProfile, setDatabase, streamServer } from "@/lib/match";
+import { admit, browse, deleteExpired, deleteProfile, emailKey, findPeople, getPerson, getProfile, isBanned, isShut, saveProfile, setDatabase, setStaff, streamServer } from "@/lib/match";
 import { CHANNEL_TYPE, channelId, chatPeople, ensureChannelType, messagesLeft, sendMessage, setBlock } from "@/lib/match-chat";
 import { banUser, closeReport, fileReport, getReport, listAudit, listMembers, listReports, notifyOrganisers, openReports, pageNumber, record, unbanUser } from "@/lib/match-reports";
 import { withinLimit } from "@/lib/ratelimit";
@@ -179,6 +179,17 @@ async function rules() {
   assert.equal((await getPerson("ana", "ben"))?.name, "ben");
   await record("boss", "Opened report", filed.id);
   assert.equal((await listAudit())[0]!.subject, filed.id);
+
+  // Organisers are out of sight and out of the messages, on both sides
+  await setStaff("ben", true);
+  assert.equal(await getPerson("ana", "ben"), null);
+  assert.ok(!(await browse("ana")).some((p) => p.userId === "ben"));
+  assert.ok(!(await findPeople("ana", (await getProfile("ana"))!, query, met.filter((m) => m !== "ben"))).matches.length);
+  assert.deepEqual(await sendMessage("ana", "ben", "hi"), { error: "not_found" });
+  assert.deepEqual(await sendMessage("ben", "ana", "hi"), { error: "staff" });
+  assert.equal((await seenBy("ana", "ben"))?.closed, "staff");
+  await setStaff("ben", false);
+  assert.equal((await getPerson("ana", "ben"))?.name, "ben", "and back again if the role is taken away");
 
   // A new account with the same address does not get around a block, by the organisers or by a participant
   process.env.CLERK_SECRET_KEY = "secret";

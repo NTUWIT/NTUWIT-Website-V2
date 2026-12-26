@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { MESSAGES_PER_DAY, MESSAGE_MAX, type ChatPerson, type Fail } from "@/lib/beyond-binary/match/schema";
-import { db, getPerson, getProfile, isBanned, streamServer } from "@/lib/match";
+import { db, getPerson, getProfile, isBanned, isStaff, streamServer } from "@/lib/match";
 
 /**
  * Direct messages. Stream delivers and stores them; this file decides who may send what.
@@ -99,15 +99,18 @@ export async function sendMessage(userId: string, targetId: string, text: string
   const q = await db();
   const [a, b] = sorted(userId, targetId);
   // All in one go: `visible` is only needed for a first message, but asking anyway saves a round trip.
-  const [mine, target, banned, visible, [pair]] = await Promise.all([
+  const [mine, target, banned, meStaff, themStaff, visible, [pair]] = await Promise.all([
     getProfile(userId),
     getProfile(targetId),
     isBanned(targetId),
+    isStaff(userId),
+    isStaff(targetId),
     getPerson(userId, targetId),
     q("SELECT started_at, blocked_by FROM bb_match_pairs WHERE a = $1 AND b = $2", [a, b]),
   ]);
+  if (meStaff) return { error: "staff" };
   if (!mine) return { error: "no_profile" };
-  if (!target || banned || (pair?.blocked_by as string[] | undefined)?.length) return { error: "not_found" };
+  if (!target || banned || themStaff || (pair?.blocked_by as string[] | undefined)?.length) return { error: "not_found" };
   // Someone who hides their profile keeps the conversations they have, and gets no new ones.
   if (!pair?.started_at && !visible) return { error: "not_found" };
 
@@ -150,6 +153,7 @@ export async function chatPeople(userId: string): Promise<{ people: ChatPerson[]
   const rows = await q(
     `SELECT o.id AS "userId", COALESCE(p.name, 'Deleted account') AS name, p.image_url AS "imageUrl", x.started_at IS NOT NULL AS started,
        CASE WHEN p.user_id IS NULL OR EXISTS (SELECT 1 FROM bb_match_bans n WHERE n.user_id = o.id) THEN 'gone'
+            WHEN EXISTS (SELECT 1 FROM bb_match_staff s WHERE s.user_id = o.id) THEN 'staff'
             WHEN $1 = ANY(x.blocked_by) THEN 'you' WHEN o.id = ANY(x.blocked_by) THEN 'them' END AS closed
      FROM bb_match_pairs x CROSS JOIN LATERAL (SELECT CASE WHEN x.a = $1 THEN x.b ELSE x.a END AS id) o
        LEFT JOIN bb_match_profiles p ON p.user_id = o.id

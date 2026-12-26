@@ -37,7 +37,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 {m.reports > 0 && <span className="whitespace-nowrap"><Mark tone="warn">{m.reports} {m.reports === 1 ? "report" : "reports"}</Mark></span>}
-                {m.banned ? <Mark tone="fail">Blocked</Mark> : m.gone ? <Mark tone="quiet">Deleted</Mark> : <Mark tone={m.listed ? "pass" : "quiet"}>{m.listed ? "Visible" : "Hidden"}</Mark>}
+                {m.banned ? <Mark tone="fail">Blocked</Mark> : m.gone ? <Mark tone="quiet">Deleted</Mark> : m.staff ? <Mark tone="info">Organiser</Mark> : <Mark tone={m.listed ? "pass" : "quiet"}>{m.listed ? "Visible" : "Hidden"}</Mark>}
                 <Link href={`/admin/matching/chats?member=${encodeURIComponent(m.userId)}`} className="rounded-control px-3 py-2 text-ide-ink-3 transition hover:bg-ide-panel-2 hover:text-ide-ink">Chats</Link>
                 <BlockControl userId={m.userId} banned={m.banned} />
               </div>

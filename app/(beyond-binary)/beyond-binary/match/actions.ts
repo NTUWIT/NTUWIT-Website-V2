@@ -4,6 +4,7 @@ import { auth, clerkClient, currentUser } from "@clerk/nextjs/server";
 import { after } from "next/server";
 
 import {
+  EMPTY_PROFILE,
   findInput,
   messageInput,
   reportInput,
@@ -26,6 +27,7 @@ import {
   isChatOn,
   isMatchOpen,
   isShut,
+  isStaff,
   saveProfile as save,
   setPhoto,
   streamServer,
@@ -105,7 +107,9 @@ export async function findPeople(raw: unknown): Promise<FindResult | Fail> {
   const input = findInput.safeParse(raw);
   if (!input.success) return { error: "invalid" };
   try {
-    const mine = await getProfile(userId);
+    const [profile, staff] = await Promise.all([getProfile(userId), isStaff(userId)]);
+    // Organisers look around without a profile, so nobody is compared with them.
+    const mine = staff ? { ...EMPTY_PROFILE, userId, imageUrl: null, consentVersion: "" } : profile;
     if (!mine) return { error: "no_profile" };
     return await find(userId, mine, input.data.query, input.data.seen);
   } catch (e) {
@@ -248,7 +252,8 @@ export async function chatSession(): Promise<ChatSession | Fail> {
   if (typeof userId !== "string") return userId;
   if (!isChatOn()) return { error: "chat_off" };
   try {
-    const profile = await getProfile(userId);
+    const [profile, staff] = await Promise.all([getProfile(userId), isStaff(userId)]);
+    if (staff) return { error: "staff" };
     if (!profile) return { error: "no_profile" };
     const server = streamServer();
     after(() => ensureChannelType().then(() => {}, oops)); // so the first message does not have to wait for it

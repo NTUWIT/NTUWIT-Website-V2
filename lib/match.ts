@@ -153,6 +153,8 @@ const SCHEMA = [
     email_key text,
     at        timestamptz NOT NULL DEFAULT now()
   )`,
+  // Organisers. Their accounts can look around, but participants never see them. The role itself lives in Clerk.
+  "CREATE TABLE IF NOT EXISTS bb_match_staff (user_id text PRIMARY KEY)",
   // email_key: a fingerprint of the address, so a new account cannot undo a block. alert: whether Telegram got it.
   `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
@@ -192,8 +194,20 @@ const COLS = `user_id AS "userId", name, image_url AS "imageUrl", tagline, about
 const NOT_BLOCKED = `NOT EXISTS (SELECT 1 FROM bb_match_pairs x WHERE cardinality(x.blocked_by) > 0
   AND x.a = LEAST($1, p.user_id) AND x.b = GREATEST($1, p.user_id))`;
 
-/** People others can find: visible by choice, and not blocked by the organisers. */
-const VISIBLE = "p.listed AND NOT EXISTS (SELECT 1 FROM bb_match_bans n WHERE n.user_id = p.user_id)";
+/** People others can find: visible by choice, not blocked by the organisers, and not an organiser. */
+const VISIBLE = `p.listed AND NOT EXISTS (SELECT 1 FROM bb_match_bans n WHERE n.user_id = p.user_id)
+  AND NOT EXISTS (SELECT 1 FROM bb_match_staff s WHERE s.user_id = p.user_id)`;
+
+export async function isStaff(userId: string): Promise<boolean> {
+  const q = await db();
+  return (await q("SELECT 1 FROM bb_match_staff WHERE user_id = $1", [userId])).length > 0;
+}
+
+/** Copies the admin role from Clerk, so the queries here can leave organisers out. Run whenever one of them turns up. */
+export async function setStaff(userId: string, on: boolean) {
+  const q = await db();
+  await q(on ? "INSERT INTO bb_match_staff (user_id) VALUES ($1) ON CONFLICT DO NOTHING" : "DELETE FROM bb_match_staff WHERE user_id = $1", [userId]);
+}
 
 export async function isBanned(userId: string): Promise<boolean> {
   const q = await db();
@@ -347,6 +361,7 @@ export async function deleteProfile(userId: string) {
   await q("INSERT INTO bb_match_left (user_id, name, email_key) SELECT user_id, name, email_key FROM bb_match_profiles WHERE user_id = $1 ON CONFLICT DO NOTHING", [userId]);
   // Their own blocks are no longer needed. Blocks against them are, see saveProfile.
   await q("DELETE FROM bb_match_pairs WHERE started_at IS NULL AND ((a = $1 AND NOT b = ANY(blocked_by)) OR (b = $1 AND NOT a = ANY(blocked_by)))", [userId]);
+  await q("DELETE FROM bb_match_staff WHERE user_id = $1", [userId]);
   await q("DELETE FROM bb_match_profiles WHERE user_id = $1", [userId]);
 }
 
@@ -376,6 +391,7 @@ export async function deleteExpired(): Promise<number> {
   if (ids.length < EXPIRE_SLICE && gone.length === ids.length) {
     await q("DELETE FROM bb_match_pairs");
     await q("DELETE FROM bb_match_bans");
+    await q("DELETE FROM bb_match_staff");
     await q("DELETE FROM bb_match_audit");
     // A report nobody has finished with yet outlives the rest, until an organiser closes it.
     await q("DELETE FROM bb_match_reports WHERE closed_at IS NOT NULL");

@@ -146,7 +146,7 @@ export function pageNumber(raw: unknown, max: number): number {
   return Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0;
 }
 
-export type Member = { userId: string; name: string; tagline: string; imageUrl: string | null; listed: boolean; banned: string | null; gone: boolean; reports: number; joinedAt: string };
+export type Member = { userId: string; name: string; tagline: string; imageUrl: string | null; listed: boolean; banned: string | null; gone: boolean; staff: boolean; reports: number; joinedAt: string };
 
 export async function listMembers(search: string, page: number, size = 40): Promise<{ members: Member[]; total: number }> {
   const q = await db();
@@ -158,7 +158,7 @@ export async function listMembers(search: string, page: number, size = 40): Prom
   const where = "WHERE $1 = '%%' OR p.name ILIKE $1 OR p.tagline ILIKE $1 OR p.user_id = $2";
   const [rows, [n]] = await Promise.all([
     q(
-      `SELECT p.user_id AS "userId", p.name, p.tagline, p.image_url AS "imageUrl", p.listed, p.gone, b.reason AS banned, p.created_at AS "joinedAt",
+      `SELECT p.user_id AS "userId", p.name, p.tagline, p.image_url AS "imageUrl", p.listed, p.gone, EXISTS (SELECT 1 FROM bb_match_staff s WHERE s.user_id = p.user_id) AS staff, b.reason AS banned, p.created_at AS "joinedAt",
          (SELECT count(*)::int FROM bb_match_reports r WHERE r.target_id = p.user_id) AS reports
        FROM ${from} LEFT JOIN bb_match_bans b ON b.user_id = p.user_id ${where}
        ORDER BY b.user_id IS NULL, reports DESC, p.name, p.user_id LIMIT ${size} OFFSET ${Math.max(0, Math.trunc(page)) * size}`,

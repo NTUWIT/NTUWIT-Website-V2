@@ -12,10 +12,10 @@ import { ERRORS, type Match, type PublicProfile } from "@/lib/beyond-binary/matc
 import { Portrait } from "./Portrait";
 import { ReportForm } from "./ReportForm";
 
-type Props = { person: PublicProfile; match?: Match; onClose: () => void; onMessage: () => void; onBlocked: () => void };
+type Props = { person: PublicProfile; match?: Match; staff: boolean; onClose: () => void; onMessage: () => void; onBlocked: () => void };
 
 /** Everything one participant has chosen to share, and why the matcher picked them. */
-export function PersonDetail({ person: p, match, onClose, onMessage, onBlocked }: Props) {
+export function PersonDetail({ person: p, match, staff, onClose, onMessage, onBlocked }: Props) {
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState<"" | "block" | "report">("");
   const [error, setError] = useState("");
@@ -49,10 +49,17 @@ export function PersonDetail({ person: p, match, onClose, onMessage, onBlocked }
         {p.tagline && <p className="mt-3 text-p3 leading-[1.3] text-muted">{p.tagline}</p>}
 
         <div className="mt-6 flex flex-wrap gap-[3px]">
+          {staff ? (
+            <a href={`/admin/matching/people?q=${encodeURIComponent(p.userId)}`} className="flex h-[52px] flex-1 items-center justify-center gap-[10px] rounded-btn bg-night px-6 text-p4 text-white transition-colors duration-300 hover:bg-night-soft">
+              <Icon name="shield" className="h-[18px] w-[18px]" />
+              Open in console
+            </a>
+          ) : (
           <button type="button" onClick={onMessage} className="flex h-[52px] flex-1 items-center justify-center gap-[10px] rounded-btn bg-pink-deep px-6 text-p4 text-white transition-colors duration-300 hover:bg-night">
             <Icon name="chat" className="h-[18px] w-[18px]" />
             Message
           </button>
+          )}
           <button type="button" onClick={copy} className="group h-[52px] min-w-[132px] rounded-btn bg-white px-6 text-p4 transition-colors duration-500 hover:bg-tag">
             {copied ? <span className="flex items-center justify-center text-[#15803D]"><Icon name="check" width={2.4} /><span className="sr-only">Copied</span></span> : <Roll text="Copy link" />}
           </button>
@@ -98,7 +105,7 @@ export function PersonDetail({ person: p, match, onClose, onMessage, onBlocked }
           </Part>
         )}
 
-        <div className="mt-8 border-t border-ink/10 pt-5 text-[14px] text-muted [&_form]:text-ink">
+        {!staff && <div className="mt-8 border-t border-ink/10 pt-5 text-[14px] text-muted [&_form]:text-ink">
           {asking === "report" ? (
             <ReportForm person={p} onCancel={() => setAsking("")} onDone={(blocked) => (blocked ? onBlocked() : setAsking(""))} />
           ) : asking === "block" ? (
@@ -115,7 +122,7 @@ export function PersonDetail({ person: p, match, onClose, onMessage, onBlocked }
               <button type="button" onClick={() => setAsking("block")} className="flex h-10 items-center gap-2 rounded-btn px-3 transition-colors duration-300 hover:bg-tag hover:text-ink"><Icon name="block" className="h-4 w-4" />Block</button>
             </p>
           )}
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { AccountMenu } from "@/components/ide/AccountMenu";
 import { isAdmin } from "@/lib/auth";
-import { isDatabaseSet } from "@/lib/match";
+import { isDatabaseSet, setStaff } from "@/lib/match";
 import { openReports } from "@/lib/match-reports";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +22,13 @@ export const metadata = {
  * participants never see a sign-in link, so this is the organisers' way in.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!(await auth()).userId) redirect("/sign-in?next=/admin");
+  const { userId } = await auth();
+  if (!userId) redirect("/sign-in?next=/admin");
   if (!(await isAdmin())) notFound();
 
   // The matching database is separate and may be missing or asleep; the console must not depend on it.
+  // Also takes this account out of participant matching.
+  if (isDatabaseSet()) await setStaff(userId, true).catch(() => {});
   const waiting = isDatabaseSet() ? await openReports().catch(() => 0) : 0;
 
   return (

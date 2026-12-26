@@ -273,7 +273,7 @@ export function DirectChat({ target, onClose, onUnread, onNeedProfile }: Props) 
               <div role="status" className="flex min-h-[64px] items-center gap-3 rounded-box bg-white py-[6px] pl-5 pr-[6px] text-p4">
                 <Icon name="block" className="h-5 w-5 shrink-0 text-muted" />
                 <span className="min-w-0 flex-1 leading-[1.3]">
-                  {closed === "you" ? `You blocked ${withWhom.name}` : closed === "them" ? `${withWhom.name} has blocked you` : "This account is no longer available"}
+                  {closed === "you" ? `You blocked ${withWhom.name}` : closed === "them" ? `${withWhom.name} has blocked you` : closed === "staff" ? "This is an organiser account" : "This account is no longer available"}
                 </span>
                 {closed === "you" && (
                   <button type="button" onClick={() => setBlocked(withWhom, false)} className="h-[46px] shrink-0 rounded-btn bg-tag px-5 text-[15px] transition-colors duration-300 hover:bg-night hover:text-white">Unblock</button>

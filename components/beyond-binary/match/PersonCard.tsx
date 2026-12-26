@@ -30,7 +30,7 @@ export function PersonTile({ person: p, onOpen, hidden }: { person: PublicProfil
 }
 
 /** An answer: who they are, why they came up, and one clear thing to do about it. */
-export function PersonCard({ match: { person: p, hits }, onOpen, onMessage }: { match: Match; onOpen: () => void; onMessage: () => void }) {
+export function PersonCard({ match: { person: p, hits }, onOpen, onMessage }: { match: Match; onOpen: () => void; /** Left out for organisers, who cannot write to anyone. */ onMessage?: () => void }) {
   const chips = [...hits.roles.map((id) => ["role", id] as const), ...hits.skills.map((id) => ["skill", id] as const), ...hits.traits.map((id) => ["trait", id] as const)];
   const rest = p.skills.filter((s) => !hasWord(hits.skills, s)).slice(0, Math.max(0, 4 - chips.length));
   return (
@@ -52,10 +52,10 @@ export function PersonCard({ match: { person: p, hits }, onOpen, onMessage }: { 
           </span>
         </span>
       </button>
-      <button type="button" onClick={onMessage} aria-label={`Message ${p.name}`} className="flex h-12 w-full items-center justify-center gap-[10px] rounded-[13px] bg-pink-deep text-p4 text-white transition-colors duration-300 hover:bg-night">
+      {onMessage && <button type="button" onClick={onMessage} aria-label={`Message ${p.name}`} className="flex h-12 w-full items-center justify-center gap-[10px] rounded-[13px] bg-pink-deep text-p4 text-white transition-colors duration-300 hover:bg-night">
         <Icon name="chat" className="h-[18px] w-[18px]" />
         Message
-      </button>
+      </button>}
     </article>
   );
 }

@@ -20,7 +20,7 @@ function since(at: string) {
 }
 
 /** The account, as opposed to the profile: where it is signed in, its data, and how to leave. */
-export function SettingsPanel({ userId, hasProfile, onClose }: { userId: string; hasProfile: boolean; onClose: () => void }) {
+export function SettingsPanel({ userId, hasProfile, staff, onClose }: { userId: string; hasProfile: boolean; staff: boolean; onClose: () => void }) {
   const { user } = useUser();
   const { signOut } = useClerk();
   const [devices, setDevices] = useState<Device[] | null>(null);
@@ -127,7 +127,8 @@ export function SettingsPanel({ userId, hasProfile, onClose }: { userId: string;
           <Row icon="flag" href={RULES_PATH}>Rules</Row>
         </Group>
 
-        <Group title="Leave">
+        {/* Admin accounts are removed in Clerk, so that nobody deletes the console's keys by accident. */}
+        {!staff && <Group title="Leave">
           {asking ? (
             <div role="alert" className="p-4">
               <p className="text-p4 leading-[1.4]">Your profile and sign-in will be deleted for good. People you wrote to keep the conversation, without your name.</p>
@@ -139,7 +140,7 @@ export function SettingsPanel({ userId, hasProfile, onClose }: { userId: string;
           ) : (
             <Row icon="trash" danger onClick={() => setAsking(true)}>Delete my account</Row>
           )}
-        </Group>
+        </Group>}
       </div>
     </>
   );
